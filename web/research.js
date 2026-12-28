@@ -39,12 +39,12 @@ function mountResearch(mode) {
  <button class="accent" id="planStudy">预览研究计划 ↗</button></div>
  <div class="row presetRow"><div class="flex"><span class="hint">试试</span><button class="link" id="rangeIdea">震荡行情</button><button class="link" id="switchIdea">动态切换</button><button class="link" id="scanIdea">扫描六个合约</button></div>
  <span class="hint">${config?"预览会将研究文字和参数发送给所选模型。":"先筛选，再验证。仅生成报告。"}</span></div><div id="planArea"></div></section>` :
-        `<section class="box proposal"><div class="row"><div><h2>${ico("activity")} Agent 监控</h2><p class="hint">最近 250 条本机记录 · 每 2 秒刷新 · 无请求正文或密钥</p></div>
+        `<section class="box proposal"><div class="row"><div><h2>${ico("activity")} Agent 监控</h2><p class="hint">最近 250 条运行记录 · 每 2 秒刷新 · 无请求正文或密钥</p></div>
  <div class="flex"><button class="outline" id="comparePrompts">提示词 A/B</button><button class="accent" id="runEval">运行本地评测</button></div></div>
  <div id="traceSummary" class="stOos"></div><details><summary>Token 费用估算</summary>
  <div class="flex costInputs"><label>每百万输入 Token 单价<input id="costInput" type="number" step="any" min="0" placeholder="未设置"></label><label>每百万输出 Token 单价<input id="costOutput" type="number" step="any" min="0" placeholder="未设置"></label><span id="costNote"></span></div><p class="hint">使用填写的统一单价和服务返回的实际用量估算，单位与输入一致。未报告用量的调用不计入估算。</p></details></section>`;
     $("results").innerHTML = `<div class="experimentLayout"><div class="experimentBody"><div id="activeStudy"></div>${mode==="monitor"?`<section class="box"><div class="bar"><h2>工具调用轨迹</h2><select class="qaSelect" id="traceFilter"><option value="">全部状态</option><option>运行中</option><option>失败</option><option>降级</option><option>完成</option></select></div><div id="traceLog"></div></section>`:""}</div>
- <div class="box historyView"><div class="bar"><h2>${mode==="monitor"?"评测记录":"实验记录"}</h2><span class="small">本机</span></div><div id="runHistory"></div></div></div>`;
+ <div class="box historyView"><div class="bar"><h2>${mode==="monitor"?"评测记录":"实验记录"}</h2><span class="small">${cloudDemo?"当前会话":"本机"}</span></div><div id="runHistory"></div></div></div>`;
     if (mode === "discover") {
         const text = $("researchText");
         const change = () => {
@@ -216,7 +216,7 @@ function drawTask(task) {
  <details class="expFold"><summary>候选比较 · ${r.rank.length} 组</summary>
  <div class="tableWrap"><table><thead><tr><th>轮次</th><th>策略与窗口</th><th>训练收益</th><th>回撤</th><th>往返</th><th>判断</th></tr></thead><tbody>
  ${r.rank.map(x=>`<tr><td>${x.phase===1?"初筛":"调整"}</td><td>${stratNames[x.kind]} ${x.fast}/${x.slow}</td><td class="${sign(x.net)}">${pctText(x.net)}</td><td>${num(x.draw)}%</td><td>${x.total}</td><td>${esc(x.note)}</td></tr>`).join("")}</tbody></table></div></details>
- ${r.eligible&&!busy&&task.status==="完成"?`<div class="stBottom"><span class="hint">研究结果仅供模拟复核。</span><button class="accent" data-promote="${i}">载入策略回测 ↗</button></div>`:""}</section>`
+ ${!busy&&task.status==="完成"?`<div class="stBottom"><span class="hint">研究结果仅供模拟复核。</span><button class="outline" data-discuss="${i}">多空评审</button>${r.eligible?`<button class="accent" data-promote="${i}">载入策略回测 ↗</button>`:""}</div>`:""}</section>`
     }).join("");
     $("activeStudy").innerHTML = `<section class="box"><div class="stTitle"><div><div class="small">${timeStr(task.started)} UTC+8 · ${num(Math.max(0,elapsed)/1000,1)} s</div><h2>${esc(title)}</h2></div><div class="flex"><b class="${finishedColor(task.status)}">${esc(task.status)}</b>
  ${busy?'<button class="outline" id="stopStudy">取消任务</button>':'<button id="exportStudy" class="outline">导出报告</button><button class="link" id="exportData">JSON</button>'}</div></div>
@@ -238,6 +238,12 @@ function drawTask(task) {
         $("exportData").onclick = () => download("QuantAgent-" + task.id.slice(0, 8) + ".json", JSON.stringify(task, null, 2), "application/json");
         $("exportStudy").onclick = () => download("QuantAgent-" + task.id.slice(0, 8) + ".md", studyMarkdown(task), "text/markdown")
     }
+    document.querySelectorAll("[data-discuss]").forEach(btn => btn.onclick = () => {
+        draftSpec={...task.results[+btn.dataset.discuss].spec};
+        labPeriod=draftSpec.period;
+        labSym=draftSpec.symbol;
+        openDesk("debate")
+    });
     document.querySelectorAll("[data-promote]").forEach(btn => btn.onclick = () => {
         const r = task.results[+btn.dataset.promote];
         if (!r.eligible) return;

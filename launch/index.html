@@ -1,0 +1,81 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="referrer" content="no-referrer">
+<title>QuantAgent · 正在连接量化研究工作台</title>
+<style>
+:root{color-scheme:dark;--mint:#54dfb3;--muted:#9cabbe}
+*{box-sizing:border-box}
+body{margin:0;min-height:100vh;min-height:100svh;display:grid;place-items:center;background:#090e14;color:#e8eef7;font:15px/1.65 "Segoe UI","Microsoft Yahei",sans-serif}
+main{width:min(92vw,480px);padding:clamp(20px,5vw,36px);background:#101720;border:1px solid #243141;border-radius:18px}
+.brand{display:flex;align-items:center;gap:10px;font:bold 23px/1.2 "Segoe UI",sans-serif;letter-spacing:-.8px}
+b{color:var(--mint)}
+h1{font-size:clamp(18px,4.5vw,23px);margin:32px 0 8px}
+p{color:var(--muted);margin:0 0 22px}
+meter,progress{display:block;width:100%;accent-color:var(--mint);height:6px;margin:24px 0 10px}
+small{display:block;color:var(--muted);font-size:13px}
+a,button{display:inline-flex;align-items:center;justify-content:center;text-decoration:none;color:var(--mint);cursor:pointer;background:none;border:none;font:inherit;padding:0}
+button{background:var(--mint);border-radius:8px;color:#0a1611;font-weight:600;padding:8px 18px;margin-right:14px}
+[hidden]{display:none}
+</style>
+</head>
+<body>
+<main>
+<div class="brand"><svg width="36" height="36" viewBox="0 0 40 40"><rect width="40" height="40" rx="12" fill="#51e1b2"/><path d="M10 26V16m7 14V10m7 12V7m-1 20 7 5m-1-16v6" stroke="#09251f" stroke-width="4.2" stroke-linecap="round"/></svg><span>Quant<b>Agent</b></span></div>
+<h1 id="state" role="status">正在连接量化研究工作台</h1>
+<p id="detail">服务空闲后需要一点时间启动。连接成功后将自动进入，无需刷新。</p>
+<div id="loading"><progress aria-label="连接中"></progress><small id="elapsed">正在检查服务状态…</small></div>
+<div id="fail" hidden><button id="again" type="button">重新连接</button><a href="https://github.com/alixiansen1122/QuantAgent" rel="noreferrer">查看项目源码</a></div>
+<noscript>请启用 JavaScript 后刷新此页。</noscript>
+</main>
+<script>
+"use strict";
+const root = "https://quantagent-374628-9-1301361865.sh.run.tcloudbase.com/";
+const el = id => document.getElementById(id);
+function connect() {
+    const start=Date.now();
+    let done=false;
+    el("fail").hidden=true;
+    el("loading").hidden=false;
+    el("state").textContent="正在连接量化研究工作台";
+    el("detail").textContent="服务空闲后需要一点时间启动。连接成功后将自动进入，无需刷新。";
+    const watch=setInterval(()=>{
+        const seconds=Math.floor((Date.now()-start)/1000);
+        el("elapsed").textContent="正在等待服务就绪 · "+seconds+" 秒";
+        if (seconds >= 120) {
+            done=true;
+            clearInterval(watch);
+            el("state").textContent="暂时无法连接";
+            el("detail").textContent="云端服务尚未就绪或网络连接中断。请稍后重试。";
+            el("fail").hidden=false;
+            el("loading").hidden=true;
+        }
+    },1000);
+    function check() {
+        if (done) return;
+        const img = new Image();
+        let complete=false;
+        function next(ok) {
+            if (complete || done) return;
+            complete=true;
+            clearTimeout(timeout);
+            if (!ok) { setTimeout(check,2500); return }
+            done=true;
+            clearInterval(watch);
+            el("state").textContent="正在进入工作台";
+            location.replace(root);
+        }
+        const timeout=setTimeout(()=>next(false),8500);
+        img.onload=()=>next(img.naturalWidth>0);
+        img.onerror=()=>next(false);
+        img.src=root+"logo.svg?ready="+Date.now();
+    }
+    check();
+}
+el("again").onclick=connect;
+connect();
+</script>
+</body>
+</html>

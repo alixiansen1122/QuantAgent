@@ -242,7 +242,7 @@ function drawStudy(r) {
     $("reportPanel").innerHTML = `<section class="box">
  <div class="stTitle"><div><div class="small">${p.symbol}　/　${p.period}　/　${sideNames[p.side]}　/　${p.count} 根已收盘</div>
  <h2>${stratNames[p.kind]} <span class="minor">${p.fast} / ${p.slow}</span></h2></div>
- <div class="flex"><button id="reviewStrategy" class="outline">Agent 复核</button><button class="accent" id="createSim">创建模拟账户</button></div></div>
+ <div class="flex"><button id="debateStrategy" class="outline">多空评审</button><button id="reviewStrategy" class="outline">Agent 复核</button><button class="accent" id="createSim">创建模拟账户</button></div></div>
  <div class="testStats">${metric("策略净收益",pctText(r.net),sign(r.net))}${metric("等仓位持有",pctText(r.matched),sign(r.matched))}${metric("最大回撤",num(r.draw)+"%","neg")}${metric("胜率",hitText(r.hit))}${metric("往返交易",r.total+" 次")}</div>
  <div class="stLegend"><div class="periods"><button class="active" id="eqCurve">权益曲线</button><button id="entryMarks">买卖点</button></div><div><span class="pos">━ 策略</span>　<span style="color:#bba4ff">━ 等仓位</span>　<span style="color:#6caeff">━ 全仓 ${pctText(r.baseline)}</span>　<span style="color:#99aabd">━ 现金 0%</span></div></div>
  <div id="backtestChart">${chartSeries(series)}</div><div class="markChart" id="markChart" hidden></div>
@@ -254,6 +254,9 @@ function drawStudy(r) {
     $("eqCurve").onclick = () => switchStudy(false, r);
     $("entryMarks").onclick = () => switchStudy(true, r);
     $("reviewStrategy").onclick = () => openLab("team", p.symbol);
+    $("debateStrategy").onclick = () => {
+        draftSpec={...p};labSym=p.symbol;labPeriod=p.period;openDesk("debate")
+    };
     $("createSim").onclick = () => createSim(r, p);
     $("testDownload").onclick = () => download("QuantAgent-" + p.symbol + "-" + p.kind + ".csv", "symbol,kind,period,fast,slow,entry_UTC8,exit_UTC8,side,open,close,qty,cost,pnl,return_pct,reason\r\n" + r.trades.map(t => [p.symbol, p.kind, p.period, p.fast, p.slow, timeStr(t.entry), timeStr(t.exit), t.side, t.buy, t.sell, t.qty, t.fee, t.net, t.pct, t.reason].join(",")).join("\r\n"), "text/csv")
 }
@@ -292,7 +295,7 @@ function mountArena() {
     window.scrollTo(0, 0);
     $("labOptions").innerHTML = `<div class="box stTitle"><div><div class="small">独立虚拟资金　/　每个账户初始 10,000 USDT</div><h2>自动模拟 <span class="minor" id="runCount"></span></h2></div>
  <div class="flex"><button id="pauseAll" class="outline">全部暂停</button><button class="accent" id="newStrat">＋ 新建策略</button></div></div>`;
-    $("results").innerHTML = `<div id="liveArena">${busyNote("读取本机账户…")}</div><div id="race">${busyNote("正在用同一段行情比较七种策略…")}</div>`;
+    $("results").innerHTML = `<div id="liveArena">${busyNote("读取模拟账户…")}</div><div id="race">${busyNote("正在用同一段行情比较七种策略…")}</div>`;
     $("pauseAll").onclick = () => performControl({
         cmd: "pauseAll"
     });
@@ -435,7 +438,7 @@ async function handleRow(r, cmd) {
         start: "启动自动模拟"
     } [cmd];
     modal(action, `<h3>${esc(r.name)}</h3><p>${p.symbol} · ${p.period} · ${stratNames[p.kind]} · ${sideNames[p.side]} · ${regimeNames[p.regime||"any"]}</p>
- <p class="hint">${cmd==="start"?`根据最新已收盘 K 线立即判断，此后每根新 K 线重新决策。单笔仓位 ${p.size}%，止损 ${p.stop}%，止盈 ${p.take}%，单日亏损 ${p.dayLoss}% 或回撤 ${p.maxDD}% 熔断。关闭页面后服务仍会运行。服务重启后停止开新仓。仅影响本地模拟资金。`:cmd==="exit"?"立即停止策略开仓，按下一笔有效盘口尝试全平。":"该空仓账户的成交与日志将一并删除。此操作无法撤销。"}</p>
+ <p class="hint">${cmd==="start"?`根据最新已收盘 K 线立即判断，此后每根新 K 线重新决策。单笔仓位 ${p.size}%，止损 ${p.stop}%，止盈 ${p.take}%，单日亏损 ${p.dayLoss}% 或回撤 ${p.maxDD}% 熔断。${cloudDemo?"云端会话结束或服务重启后账户重置。":"关闭页面后服务仍会运行。服务重启后停止开新仓。"}仅影响模拟资金。`:cmd==="exit"?"立即停止策略开仓，按下一笔有效盘口尝试全平。":"该空仓账户的成交与日志将一并删除。此操作无法撤销。"}</p>
  <div class="flex"><button class="quiet" id="cancelRun">取消</button><button class="accent" id="confirmRun">确认${action}</button></div>`);
     $("cancelRun").onclick = () => $("modal").close();
     $("confirmRun").onclick = async e => {

@@ -1,5 +1,19 @@
 "use strict";
 const $ = id => document.getElementById(id);
+const cloudDemo = document.documentElement.hasAttribute("data-cloud");
+const calculation = cloudDemo ? "规则计算" : "本地计算";
+let claim = cloudDemo && /^#presenter=[A-Za-z0-9_-]{43}$/.test(location.hash)
+    ? location.hash.slice("#presenter=".length) : "";
+if (claim) history.replaceState(null, "", location.pathname);
+const ownerSession = (()=>{try{return sessionStorage.getItem("qa-profile-v1") || ""}catch{return ""}})();
+const demoSession = ownerSession || (cloudDemo ? (() => {
+    const key = "quantagent-tab-v1";
+    const fresh = Array.from(crypto.getRandomValues(new Uint8Array(16)), x => x.toString(16).padStart(2, "0")).join("");
+    try {
+        if (claim || !sessionStorage.getItem(key)) sessionStorage.setItem(key, fresh);
+        return sessionStorage.getItem(key);
+    } catch { return fresh }
+})() : "");
 const paths = {
     chart: "M3 3v18h18M7 15l4-5 4 3 6-8",
     wallet: "M20 8V5a2 2 0 0 0-2-2L5 5a3 3 0 0 0-2 3v10a2 2 0 0 0 2 2h15v-5M4 8h16v3m1 0h-5a2 2 0 1 0 0 4h5z",
@@ -76,21 +90,53 @@ let histories = [
     toastTimer;
 const base = () => symbol.slice(0, -4);
 const price = n => num(n, coins[base()][2]);
-async function post(path, body) {
+async function post(path, body, onEvent) {
+    if (cloudDemo) {
+        if (path === "depth") return publicDemoFeed.depth(body.symbol);
+        body = await publicDemoFeed.prepare(path, body);
+    }
     let r;
     try {
-        r = await fetch("/api/" + path, {
+        const req = {
             method: "POST",
             headers: {
-                "Content-Type": "application/json"
+                "Content-Type": "application/json",
+                ...(cloudDemo || ownerSession ? {"X-Quant-Session": demoSession} : {}),
+                ...(ownerSession ? {"X-Quant-Account":"1"} : {}),
+                ...(onEvent ? {"X-Quant-Stream":"1"} : {})
             },
             body: JSON.stringify(body)
-        })
+        };
+        for (let i=0;i<3;i++){
+            r=await fetch("/api/"+path,req);
+            if (![502,503,504].includes(r.status) || !["config","market","desk","monitor","arena","depth","memory"].includes(path) || body.ticket) break;
+            await new Promise(resolve=>setTimeout(resolve,900*(i+1)));
+        }
     } catch {
-        throw Error("本机服务未连接，请重新运行启动脚本。")
+        throw Error(cloudDemo ? "云端服务连接中断，请稍后刷新。" : "本机服务未连接，请重新运行启动脚本。")
     }
-    let out = await r.json();
+    let out;
+    if (r.headers.get("content-type")?.includes("ndjson")) {
+        const reader=r.body.getReader(),decoder=new TextDecoder();
+        let buffer="";
+        for (;;) {
+            const {value,done}=await reader.read();
+            buffer+=decoder.decode(value,{stream:!done});
+            const lines=buffer.split("\n");
+            buffer=lines.pop();
+            for (const line of lines) if (line.trim()){
+                const event=JSON.parse(line);
+                if(event.type==="error")throw Error(event.text);
+                if(event.type==="result") out=event.result;
+                else onEvent?.(event);
+            }
+            if(done)break
+        }
+        if(!out)throw Error("连接已中断，请重新分析。")
+    } else out=await r.json().catch(() => { throw Error("服务正在启动或暂时不可用，请稍后重试。") });
     if (!r.ok) throw Error(out.error || "请求失败");
+    if (out.syncError) $("profileBtn").textContent="同步异常";
+    if (cloudDemo) publicDemoFeed.track(path, out);
     return out
 }
 
@@ -125,10 +171,11 @@ function status() {
     const bad = unavailable();
     let state = !m ? (loading ? "正在连接" : "未连接") : bad ? "历史快照" : !auto ? "刷新已暂停" : "行情已连接";
     if (!$("labPage").hidden) state = $("arenaNav").classList.contains("active") ? "独立模拟" : "研究模式";
+    else if (personal && !$("deskPage").hidden) state = "研究模式";
     else if (personal) state = account ? (account.source === "CSV" ? "已导入成交" : "只读快照") : "账户未连接";
     if (paperMode) state = paperData?.quote ? "模拟 · 实时盘口" : "模拟 · 暂停成交";
     $("linkState").innerHTML = '<b class="dot"></b>' + state;
-    $("linkState").classList.toggle("paused", personal ? !account : bad || !auto);
+    $("linkState").classList.toggle("paused", personal ? $("labPage").hidden && $("deskPage").hidden && !account : bad || !auto);
     if (paperMode) $("linkState").classList.toggle("paused", !paperData?.quote);
     if (!personal && m) notice(bad ? "当前展示 " + timeStr(m.ts) + " 的历史行情。数据已过期或连接中断，请刷新。" : "")
 }
@@ -197,6 +244,7 @@ async function load(manual = false) {
 }
 
 function renderMarket() {
+    window.updateDeskChart?.();
     $("price").textContent = price(m.price);
     $("change").className = "chip " + sign(m.pct);
     $("change").textContent = signed(m.pct) + "%";
@@ -403,6 +451,7 @@ function insight(icon, heading, body) {
 function welcome() {
     if (paperMode) return paperWelcome();
     if (personal) {
+        if (cloudDemo && !account) return '<h3>复盘成交样例</h3>' + insight("file", "导入脱敏 CSV", "上传后在云端计算收益、手续费和回撤。建议仅使用样例数据。");
         if (!account || !account.rows.length) return '<h3>从真实成交开始</h3>' + insight("wallet", "按成交逐笔核算", "连接账户或导入 CSV 后，可查询已实现盈亏、手续费和单笔亏损。") + insight("lock", "隐私保护", "默认只在本机核算。只有你主动开启授权后，模型才会收到问题和成交统计摘要。");
         let s = account.stats;
         return '<h3>个人成交摘要</h3>' + insight("chart", "已实现盈亏", s.count + ' 笔成交，扣除 USDT 手续费后为 <em>' + short(s.net) + '</em> USDT。') +
@@ -413,7 +462,7 @@ function welcome() {
     const tr = m.trend,
         ma = +tr.MA7 - Number(tr.MA25),
         buy = m.flow["买入额占比%"];
-    return '<div class="summaryhead">' + base() + ' 盘面速览<span>' + t8(m.ts) + ' · 本地计算</span></div>' +
+    return '<div class="summaryhead">' + base() + ' 盘面速览<span>' + t8(m.ts) + ' · ' + calculation + '</span></div>' +
         insight("line", "价格走势", '24 小时涨跌 <em class="' + sign(m.pct) + '">' + signed(m.pct) + '%</em>，当前价' + (+m.price >= +m.mark ? '高于或等于' : '低于') + '标记价。' + period + ' 周期的 MA7 ' + (ma > 0 ? '高于' : ma < 0 ? '低于' : '等于') + ' MA25。') +
         insight("activity", "区间回撤", '最近 ' + tr["已收盘根数"] + ' 根已收盘 K 线，收盘价最大回撤为 <em>' + num(tr["收盘价最大回撤%"]) + '%</em>。') +
         insight("layers", "成交方向", '最近 100 笔市场成交，主动买入金额占 <em>' + num(buy, 1) + '%</em>，仅反映该时段。') +
@@ -433,8 +482,8 @@ function renderChat(scroll = true) {
     $("chat").innerHTML = data.length ? data.join("") : welcome();
     if (openEvidence && $("chat").querySelector("details")) $("chat").querySelector("details").open = true;
     const useLLM = config && (!personal || paperMode || config.share);
-    $("modelBadge").textContent = useLLM ? config.model : "本地计算";
-    $("chatHint").textContent = useLLM ? "模型已配置 · MCP 工具" : "本地计算 · MCP 工具";
+    $("modelBadge").textContent = useLLM ? config.model : calculation;
+    $("chatHint").textContent = useLLM ? "模型已配置 · MCP 工具" : calculation + " · MCP 工具";
     $("question").placeholder = paperMode ? "例：模拟开多 ETH 100 USDT，确认后执行" : personal ? "提问我的成交、费用和盈亏…" : "提问价格、回撤或成交方向…";
     const hints = paperMode ? ["复盘模拟账户", "操作建议", "模拟指令示例"] : personal ? ["我亏损最多的是哪笔？", "手续费影响多大？"] : ["分析当前走势", "最大回撤是多少？", "买卖谁更活跃？"];
     $("suggest").innerHTML = hints.map(t => '<button>' + t + '</button>').join("");
@@ -476,6 +525,7 @@ async function ask(question) {
     $("question").value = "";
     renderChat();
     try {
+        let partial="",stage="";
         const r = await post("ask", {
             id: m?.id,
             symbol: paperMode ? paperSymbol : symbol,
@@ -486,6 +536,11 @@ async function ask(question) {
             rows: personal && !paperMode ? account.rows : undefined,
             truncated: personal && !paperMode && account.truncated,
             config
+        }, event=>{
+            if(event.type==="step")stage=event.text;
+            if(event.type==="delta")partial+=event.text;
+            log[log.length-1]='<p class="hint pulse">'+esc(stage)+'</p>'+(partial?'<p class="response">'+esc(partial)+'</p><small>生成中 · 数值待核对</small>':"");
+            if(slot===activeSlot() && epoch===chatEpoch)renderChat();
         });
         log[log.length - 1] = '<div class="agentName">' + ico("spark") + esc(r.mode) + '</div>' + (r.warning ? '<p class="warn">' + esc(r.warning) + '</p>' : '') +
             '<p class="response">' + esc(r.answer) + '</p><details><summary>MCP 工具调用 ' + r.tools.length + ' 次 · ' + r.ms + ' ms</summary><div class="hint">' + snapshot + esc(time) + ' UTC+8</div>' +
@@ -545,19 +600,38 @@ function openModel() {
         '<div class="flex"><button class="quiet" id="disable">使用本地</button><button class="outline" id="test">测试连接</button><button class="accent" id="apply">应用模型</button></div>');
     const defaults = {
         zhipu: "https://open.bigmodel.cn/api/paas/v4",
-        openai: "https://api.openai.com/v1",
+        openai: cloudDemo ? "https://dashscope.aliyuncs.com/compatible-mode/v1" : "https://api.openai.com/v1",
         anthropic: "https://api.anthropic.com/v1",
         ollama: "http://127.0.0.1:11434/v1"
     };
-    $("format").value = config?.format || "zhipu";
-    $("url").value = config?.url || defaults.zhipu;
-    $("model").value = config?.model || "";
+    if (cloudDemo) {
+        $("format").querySelector('[value="ollama"]').remove();
+        if (config?.format === "presenter") {
+            $("format").add(new Option("千问 Flash · 个人演示", "presenter"));
+            defaults.presenter = defaults.openai;
+        }
+        $("disable").textContent = "使用规则计算";
+        $("dialogContent").querySelector("p.hint").textContent = "可选。模型密钥会经本站云服务转发至所选官方接口，刷新后从页面清除。请使用独立的限额体验密钥。支持智谱、百炼北京、OpenAI、DeepSeek 和 Anthropic。";
+    }
+    $("format").value = config?.format || (cloudDemo ? "openai" : "zhipu");
+    $("url").value = config?.url || defaults[$("format").value];
+    $("model").value = config?.model || (cloudDemo ? "qwen-flash" : "");
     $("modelKey").value = config?.key || "";
     $("share").checked = !!config?.share;
 
     function preset() {
         const z = $("format").value === "zhipu";
-        $("url").readOnly = $("model").readOnly = z;
+        const presenter = $("format").value === "presenter";
+        $("url").readOnly = $("model").readOnly = z || presenter;
+        $("modelKey").parentElement.hidden = presenter;
+        if (presenter) {
+            $("model").value = "qwen-flash";
+            $("dialogContent").querySelector("p.hint").textContent = "已连接个人千问会话，使用你的百炼额度。退出将解除当前会话绑定，其他访客无法使用。";
+        }
+        if (config?.format === "presenter") {
+            $("disable").textContent = "退出个人演示";
+            if (!presenter) $("dialogContent").querySelector("p.hint").textContent = "更换模型将断开当前个人千问会话。新密钥会经云端转发到所选官方接口。";
+        }
         if (z) {
             $("url").value = defaults.zhipu;
             $("model").value = "glm-4.7-flash"
@@ -568,7 +642,7 @@ function openModel() {
     $("format").onchange = () => {
         $("url").value = defaults[$("format").value];
         $("modelKey").value = "";
-        $("model").value = "";
+        $("model").value = cloudDemo && $("format").value === "openai" ? "qwen-flash" : "";
         $("share").checked = false;
         preset();
     };
@@ -586,11 +660,22 @@ function openModel() {
             share: $("share").checked
         }
     }
-    $("disable").onclick = () => {
+    async function disconnectPresenter() {
+        if (config?.format !== "presenter") return true;
+        try {
+            await post("config", {disconnect:true});
+            return true
+        } catch {
+            $("errorText").textContent = "未能确认断开，请稍后重试。";
+            return false
+        }
+    }
+    $("disable").onclick = async () => {
+        if (!await disconnectPresenter()) return;
         config = null;
         $("modal").close();
         renderChat();
-        toast("已切换到本地计算")
+        toast("已切换到" + calculation)
     };
     $("test").onclick = async () => {
         const id = dialogSeq,
@@ -606,9 +691,16 @@ function openModel() {
             btn.disabled = false
         }
     };
-    $("apply").onclick = () => {
+    $("apply").onclick = async () => {
         let opt = read();
+        if (opt.format === "presenter") {
+            config.share = opt.share;
+            $("modal").close();
+            renderChat();
+            return
+        }
         if (!opt.model || !opt.url || (!opt.key && !(opt.format === "zhipu" && envKey) && !/^http:\/\/(localhost|127\.0\.0\.1)(:|\/)/.test(opt.url))) return $("errorText").textContent = "请填写服务地址、模型 ID 和对应的模型密钥。";
+        if (!await disconnectPresenter()) return;
         config = opt;
         $("modal").close();
         renderChat();
@@ -618,6 +710,7 @@ function openModel() {
 $("settings").onclick = $("modelBadge").onclick = openModel;
 
 function openConnect() {
+    if (cloudDemo) return openImport();
     modal("连接实盘账户", '<p class="hint">币安 U 本位合约，只读查询所选合约最近 7 天的成交（上限 1,000 笔）和当前持仓。每次手动读取，不后台同步。</p>' +
         '<label>合约<select id="privatePair">' + $("symbol").innerHTML + '</select></label>' +
         '<label>Binance API Key<input type="password" autocomplete="off" id="key" placeholder="只读 HMAC 密钥"></label>' +
@@ -647,6 +740,10 @@ function openImport() {
         '<a class="pos" href="/template.csv" download="QuantAgent-template.csv">下载空白 CSV 模板</a>' +
         '<label><input type="file" id="file" accept=".csv,text/csv"></label><p class="hint">仅提取统计需要的字段。导入会替换本页当前记录，刷新后清除。手续费填写正值，返佣填写负值。</p>' +
         '<div class="flex"><button id="readCSV" class="accent">导入并复盘</button></div>');
+    if (cloudDemo) {
+        $("dialogTitle").textContent = "导入脱敏成交样例";
+        $("dialogContent").querySelector("p.hint").textContent = "文件内容将发送到云端计算，请仅使用脱敏的样例数据。请勿上传包含账户标识、密钥或个人信息的文件。";
+    }
     $("readCSV").onclick = async () => {
         const file = $("file").files[0];
         if (!file || file.size > 1500000) return $("errorText").textContent = "请选择小于 1.5 MB 的 UTF-8 CSV 文件。";
@@ -690,6 +787,11 @@ function report() {
 
 function renderAccount() {
     let el = $("accountPage");
+    if (cloudDemo && !account) {
+        el.innerHTML = '<section class="box empty"><i>' + ico("file") + '</i><h2>成交复盘</h2><p>上传脱敏的成交样例，在云端核算盈亏、手续费和回撤。仅本机版支持读取交易所账户。</p><button class="accent" id="csvBtn">导入样例 CSV</button></section>';
+        $("csvBtn").onclick = openImport;
+        return
+    }
     if (!account) {
         el.innerHTML = '<section class="box empty"><i>' + ico("wallet") + '</i><h2>连接你的真实成交</h2><p>通过只读 API 获取币安 U 本位合约成交与持仓，也可以直接导入交易所导出的成交明细。</p><div class="flex"><button class="accent" id="accBtn">连接实盘</button><button class="outline" id="csvBtn">导入成交 CSV</button></div></section>' +
             '<section class="box guide"><h3>数据如何处理？</h3><p class="hint">个人数据只在本次页面会话中使用。默认不向模型发送个人数据，不保存交易所密钥。页面只读取历史成交与持仓，没有下单或提现功能。</p></section>';
@@ -728,6 +830,7 @@ function renderAccount() {
 }
 
 function view(isPersonal, isPaper = false) {
+    window.leaveDesk?.();
     $("labPage").hidden = true;
     $("labNav").classList.remove("active");
     $("arenaNav").classList.remove("active");
@@ -754,12 +857,23 @@ function view(isPersonal, isPaper = false) {
 }
 $("marketNav").onclick = () => view(false);
 $("accountNav").onclick = () => view(true);
+if (cloudDemo) {
+    $("connect").innerHTML = ico("file") + "<span>导入样例</span>";
+    document.querySelector("footer span:last-child").textContent = "云端独立会话 · 空闲 20 分钟或服务重启后重置 · 仅限模拟";
+    $("demoNote").hidden = false;
+}
 document.querySelector(".brand").onclick = e => {
     e.preventDefault();
     view(false)
 };
 switchChart();
-post("config", {}).then(r => {
+post("config", claim ? {ticket:claim} : {}).then(r => {
+    if (r.presenter && !config) {
+        config = {format:"presenter", model:"qwen-flash", share:false};
+        renderChat();
+        toast("个人演示已连接千问 Flash · 使用个人额度");
+        return
+    }
     envKey = r.zhipu;
     if (envKey && !config) {
         config = {
@@ -770,4 +884,6 @@ post("config", {}).then(r => {
         };
         renderChat()
     }
-}).catch(() => {});
+}).catch(e => {
+    if (claim) toast("千问未连接 · " + e.message);
+}).finally(() => { claim = "" });

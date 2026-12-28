@@ -60,7 +60,7 @@ function initTrading() {
             (close ? `<label>平仓比例<select id="reduce">${[25,50,75,100].map(n=>'<option value="'+n+'" '+(n===100?'selected':'')+'>'+n+'%</option>').join("")}</select></label>
    <label>限价（留空按市价平仓）<input type="number" step="any" id="exitLimit" placeholder="市价"></label><p class="hint">限价平仓按触发时的剩余持仓比例计算。</p>` :
                 `<label>止损触发价<input id="sl" type="number" step="any" value="${esc(p.stop||'')}" placeholder="留空取消止损"></label>
-   <label>止盈触发价<input id="tp" type="number" step="any" value="${esc(p.take||'')}" placeholder="留空取消止盈"></label><p class="hint">仅本机服务运行期间有效。标记价触及条件后按盘口尝试全平，任一成交会取消另一项。断网、跳价或深度不足时可能无法及时成交。</p>`) +
+   <label>止盈触发价<input id="tp" type="number" step="any" value="${esc(p.take||'')}" placeholder="留空取消止盈"></label><p class="hint">仅服务运行期间有效。标记价触及条件后按盘口尝试全平，任一成交会取消另一项。断网、跳价或深度不足时可能无法及时成交。</p>`) +
             '<div class="flex"><button id="actPosition" class="accent">确认模拟操作</button></div>');
         $("actPosition").onclick = () => {
             if (paperData.version !== ver) return $("errorText").textContent = "仓位已变更，请关闭后重试。";
@@ -147,7 +147,7 @@ function showPlan(plan, origin) {
         const id = dialogSeq;
         try {
             const r = await post("confirm", {
-                token: plan.token
+                token: plan.token, symbol: plan.symbol
             });
             if (id === dialogSeq) $("modal").close();
             paperSeq++;
@@ -173,6 +173,7 @@ let labMode = "test",
     cutoff = null;
 
 function openLab(mode, sym, before = null) {
+    window.leaveDesk?.();
     labSeq++;
     labMode = mode;
     $("arenaNav").classList.toggle("active", mode === "arena");
@@ -219,7 +220,7 @@ function openLab(mode, sym, before = null) {
     };
     if (mode === "team" && config) {
         labSeq++;
-        $("results").innerHTML = '<div class="box padded hint">点击「开始协作」运行七个角色。策略、新闻、风控可向模型各发送一次分析请求，其余角色只在本地计算。</div>'
+        $("results").innerHTML = '<div class="box padded hint">点击「开始协作」运行七个角色。策略、新闻、风控可向模型各发送一次分析请求，其余角色使用规则计算。</div>'
     } else runLab();
     window.scrollTo(0, 0)
 }
@@ -241,7 +242,9 @@ async function runLab() {
     btn.disabled = true;
     $("results").innerHTML = '<section class="box waitBox">' + (route === "team" ? "策略与新闻正在并行取证，等待风控复核…" : "正在读取公开数据…") + '</section>';
     try {
-        const data = await post(route, params);
+        const data = await post(route, params, route==="team"?e=>{
+            if(id===labSeq && e.type==="step")$("results").innerHTML='<section class="box waitBox pulse">'+esc(e.text)+'</section>';
+        }:null);
         if (id !== labSeq) return;
         if (route === "news") renderNews(data);
         else if (route === "team") renderTeam(data);

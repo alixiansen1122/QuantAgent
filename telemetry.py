@@ -11,6 +11,13 @@ from pathlib import Path
 DB = None
 RUN = contextvars.ContextVar("run_id", default="")
 VERSION = contextvars.ContextVar("prompt", default="")
+OUTPUT = contextvars.ContextVar("output", default=None)
+
+
+def emit(kind, text):
+    target = OUTPUT.get()
+    if target:
+        target({"type":kind, "text":str(text)})
 
 
 def ms():

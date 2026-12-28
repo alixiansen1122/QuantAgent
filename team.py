@@ -343,6 +343,7 @@ def guarded(name, role, *args):
 
 
 def collaborate(b):
+    telemetry.emit("step","策略和新闻并行分析，等待行情证据")
     sym = b["symbol"]
     interval = b.get("period", "1h")
     validate(sym, interval)
@@ -379,6 +380,7 @@ def collaborate(b):
                     "review": None,
                 }
             )
+    telemetry.emit("step","复核回测压力与持仓风险")
     state = paper.handle({"symbol": sym})
     if extended:
         checked = guarded("回测验证", validate_strategy, results[0]["facts"])

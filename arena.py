@@ -49,9 +49,10 @@ def event(r, what, detail):
     r["log"] = ([{"at": now(), "event": what, "detail": detail}] + r["log"])[:160]
 
 
-def validate(raw, search=False):
+def validate(raw, search=False, *, rows=None):
     p = engine.spec(raw)
-    rows = research.bars(p["symbol"], p["period"], p["count"])
+    if rows is None:
+        rows = research.bars(p["symbol"], p["period"], p["count"])
     if search:
         return engine.optimize(rows, p)
     result = engine.simulate(rows, p)

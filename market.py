@@ -18,6 +18,7 @@ from decimal import Decimal, InvalidOperation
 from pathlib import Path
 
 BASE = "https://fapi.binance.com"
+DEMO_FEED = None
 SYMBOLS = ("BTCUSDT", "ETHUSDT", "SOLUSDT", "BNBUSDT", "XRPUSDT", "DOGEUSDT")
 PERIODS = ("1m", "5m", "15m", "1h", "4h", "1d")
 CACHE = Path(__file__).resolve().parent / ".market-cache"
@@ -73,6 +74,8 @@ def fetch(req, timeout=6):
 def public(name, **args):
     if name not in _PUBLIC:
         raise SafeError("未知行情接口。")
+    if DEMO_FEED is not None:
+        return DEMO_FEED.quote(name, args["symbol"])
     return fetch(BASE + "/fapi/v1/" + name + "?" + urllib.parse.urlencode(args))
 
 
@@ -89,17 +92,21 @@ def load_market(symbol, period, refresh=False):
         last = _recent.get(key)
         if last and time.time() - last["received"] / 1000 < (0.22 if refresh else 0.76):
             return last
-    jobs = [
-        _pool.submit(public, route, symbol=symbol, **args)
-        for route, args in [
-            ("ticker/24hr", {}),
-            ("klines", {"interval": period, "limit": 120}),
-            ("trades", {"limit": 100}),
-            ("premiumIndex", {}),
-        ]
-    ]
     try:
-        tick, bars, tape, prem = [j.result() for j in jobs]
+        if DEMO_FEED is not None:
+            tick, bars, tape, prem, stale = DEMO_FEED.snapshot(symbol, period)
+        else:
+            jobs = [
+                _pool.submit(public, route, symbol=symbol, **args)
+                for route, args in [
+                    ("ticker/24hr", {}),
+                    ("klines", {"interval": period, "limit": 120}),
+                    ("trades", {"limit": 100}),
+                    ("premiumIndex", {}),
+                ]
+            ]
+            tick, bars, tape, prem = [j.result() for j in jobs]
+            stale = False
         if (
             tick["symbol"] != symbol
             or prem["symbol"] != symbol
@@ -112,7 +119,7 @@ def load_market(symbol, period, refresh=False):
             "period": period,
             "ts": int(tick["closeTime"]),
             "received": int(time.time() * 1000),
-            "stale": False,
+            "stale": stale,
             "price": tick["lastPrice"],
             "pct": tick["priceChangePercent"],
             "high": tick["highPrice"],
@@ -135,6 +142,8 @@ def load_market(symbol, period, refresh=False):
         }
         with _lock:
             _recent[key] = data
+            if DEMO_FEED is not None:
+                return data
             # The foreground polls every second. Keep the latest in memory, checkpoint less often.
             if (
                 key in _last_disk_write

@@ -11,6 +11,7 @@ from urllib.parse import urlsplit
 from urllib.request import Request, urlopen
 
 import engine
+import market
 from market import SafeError, public, validate
 
 FEEDS = {
@@ -51,6 +52,8 @@ def memo(key, ttl, fn):
 
 def bars(sym, period, count):
     validate(sym, period)
+    if market.DEMO_FEED is not None:
+        return market.DEMO_FEED.history(sym, period, count)
 
     def get():
         now = clock()

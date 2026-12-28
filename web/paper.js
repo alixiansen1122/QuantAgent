@@ -15,11 +15,11 @@ function paperWelcome() {
     if (!paperData) return '<p class="hint">正在读取模拟账本和市场盘口…</p>';
     const s = paperData.stats,
         p = Object.keys(paperData.positions).length;
-    return '<div class="summaryhead">模拟资金复盘<span>本地计算</span></div>' +
+    return '<div class="summaryhead">模拟资金复盘<span>' + calculation + '</span></div>' +
         insight("wallet", "当前权益", paperData.equity == null ? "暂时没有有效标记价。" : '模拟权益 <em>' + num(paperData.equity) + '</em> USDT，较初始资金变化 <em class="' + sign(paperData.equity - paperData.initial) + '">' + signed(paperData.equity - paperData.initial) + '</em> USDT。') +
         insight("activity", "持仓变化", p ? '按市场标记价计算，' + p + ' 个模拟仓位浮动盈亏合计 <em>' + paperNum(paperData.floating, 4) + '</em> USDT。平仓后损益计入余额。' : '当前未持仓，模拟权益与余额相同。') +
         insight("layers", "费用与回落", s.count + ' 笔虚拟成交，手续费 <em>' + num(s.fees.USDT || 0, 4) + '</em> USDT，成交后余额的最大回落为 ' + num(s.draw, 4) + ' USDT。') +
-        '<details><summary>模拟规则与局限</summary><p class="hint">起始资金 10,000 USDT。历史演示按 15 分钟收盘价回放。手动操作按成交时的买一或卖一价格，逐笔收取 0.05% 假设费用。每个合约允许一个方向的仓位，不加杠杆，不模拟资金费、强平、延迟和深度滑点。模拟记录持久保存在本机，不能作为真实业绩。</p></details>'
+        '<details><summary>模拟规则与局限</summary><p class="hint">起始资金 10,000 USDT。历史演示按 15 分钟收盘价回放。手动操作按成交时的买一或卖一价格，逐笔收取 0.05% 假设费用。每个合约允许一个方向的仓位，不加杠杆，不模拟资金费、强平、延迟和深度滑点。模拟记录仅供演练，不能作为真实业绩。</p></details>'
 }
 
 function paperSkeleton() {
@@ -41,7 +41,7 @@ function paperSkeleton() {
  <div class="hint padded">模拟费率 0.05% / 次。买入取卖一，卖出取买一。仅写入本地模拟账本，不向交易所发单。</div>
  </section>
  <section class="box"><div class="bar"><h2>模拟持仓 <span class="minor" id="posCount"></span></h2><button id="opAdvice" class="link">多 Agent 操作建议 ↗</button></div><div id="posList"></div></section>
- <section class="box" id="openOrders"><div class="bar"><h2>当前委托 <span id="orderCount" class="minor"></span></h2><span class="hint">仅本机服务运行时监控</span><button class="link" id="showEvents">操作记录</button></div><div id="pendingList"></div></section>
+ <section class="box" id="openOrders"><div class="bar"><h2>当前委托 <span id="orderCount" class="minor"></span></h2><span class="hint">仅服务运行时监控</span><button class="link" id="showEvents">操作记录</button></div><div id="pendingList"></div></section>
  <section class="box"><div class="bar"><h2>模拟成交 <span class="minor" id="paperCount"></span></h2><span class="hint">点击成交查看依据</span></div>
  <div class="tableWrap"><table><thead><tr><th>时间 UTC+8</th><th>合约</th><th>操作</th><th>成交价</th><th>数量</th><th>手续费</th><th>已实现盈亏</th><th>来源</th></tr></thead><tbody id="fills"></tbody></table></div></section>`;
     initTrading();
@@ -70,7 +70,7 @@ function paperSkeleton() {
 }
 
 function confirmPaper(type) {
-    modal(type === "reset" ? "重置模拟账户" : "重新回放行情", '<p>将替换本机当前模拟仓位和成交记录。' + (type === "reset" ? '重置为空仓，余额 10,000 USDT。' : '读取 BTCUSDT 最近的 15 分钟已收盘 K 线，按固定时点生成 5 笔虚拟成交。') + '</p><p class="hint">不会修改个人实盘数据。</p><div class="flex"><button class="outline" id="cancelReset">取消</button><button class="accent" id="yesReset">确认替换</button></div>');
+    modal(type === "reset" ? "重置模拟账户" : "重新回放行情", '<p>将替换当前模拟仓位和成交记录。' + (type === "reset" ? '重置为空仓，余额 10,000 USDT。' : '读取 BTCUSDT 最近的 15 分钟已收盘 K 线，按固定时点生成 5 笔虚拟成交。') + '</p><p class="hint">不会修改个人实盘数据。</p><div class="flex"><button class="outline" id="cancelReset">取消</button><button class="accent" id="yesReset">确认替换</button></div>');
     $("cancelReset").onclick = () => $("modal").close();
     $("yesReset").onclick = () => {
         $("modal").close();

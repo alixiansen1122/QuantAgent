@@ -25,6 +25,9 @@ from market import CSV_COLS, SafeError, account, fill_row, import_csv, load_mark
 
 WEB = Path(__file__).resolve().parent / "web"
 MIME = {
+    "/desk.js": "text/javascript",
+    "/desk.css": "text/css",
+    "/cloud.js": "text/javascript",
     "/research.js": "text/javascript",
     "/research.css": "text/css",
     "/stream.js": "text/javascript",
@@ -86,6 +89,9 @@ def handle_api(path, b):
 
 
 def _handle(path, b):
+    if path in ("/api/desk", "/api/risk", "/api/debate", "/api/memory", "/api/automate"):
+        import desk
+        return desk.handle(path, b)
     if path == "/api/plan":
         return discovery.plan(b)
     if path == "/api/study":
@@ -180,6 +186,41 @@ def _handle(path, b):
 
 
 class Handler(BaseHTTPRequestHandler):
+    def dispatch(self, path, body):
+        if path == "/api/profile" or self.headers.get("X-Quant-Account") == "1":
+            import cloud_server
+            return cloud_server.route(path,body,self.headers.get("X-Quant-Session",""),local=True,
+                                      signed=self.headers.get("X-Quant-Account")=="1")
+        return handle_api(path,body)
+
+    def stream_request(self, body):
+        self.send_response(200)
+        self.send_header("Content-Type","application/x-ndjson; charset=utf-8")
+        self.send_header("Cache-Control","no-store, no-transform")
+        self.send_header("X-Accel-Buffering","no")
+        self.send_header("X-Content-Type-Options","nosniff")
+        self.send_header("Connection","close")
+        self.end_headers()
+        self.close_connection = True
+        guard = threading.Lock()
+        def send_event(event):
+            with guard:
+                self.wfile.write((json.dumps(event,ensure_ascii=False,allow_nan=False)+"\n").encode())
+                self.wfile.flush()
+        token = telemetry.OUTPUT.set(send_event)
+        try:
+            telemetry.emit("step","核对请求与行情窗口")
+            result = self.dispatch(self.path,body)
+            send_event({"type":"result","result":result})
+        except SafeError as e:
+            send_event({"type":"error","text":str(e)})
+        except Exception:
+            send_event({"type":"error","text":"分析中断，请核对行情和模型设置后重试。"})
+        finally:
+            telemetry.OUTPUT.reset(token)
+    body_limit = 3_000_000
+    extra_connections = ""
+
     def log_message(self, *args):
         pass
 
@@ -194,7 +235,7 @@ class Handler(BaseHTTPRequestHandler):
         self.send_header("Referrer-Policy", "no-referrer")
         self.send_header(
             "Content-Security-Policy",
-            "default-src 'self'; connect-src 'self' wss://fstream.binance.com; style-src 'self' 'unsafe-inline'; img-src 'self' data:; object-src 'none'; base-uri 'none'; frame-ancestors 'none'; form-action 'none'",
+            f"default-src 'self'; connect-src 'self' wss://fstream.binance.com{self.extra_connections}; style-src 'self' 'unsafe-inline'; img-src 'self' data:; object-src 'none'; base-uri 'none'; frame-ancestors 'none'; form-action 'none'",
         )
         self.end_headers()
         self.wfile.write(data)
@@ -231,12 +272,14 @@ class Handler(BaseHTTPRequestHandler):
             return self.write({}, 403)
         try:
             n = int(self.headers.get("Content-Length", 0))
-            if not 0 < n <= 3_000_000:
+            if not 0 < n <= self.body_limit:
                 raise SafeError("内容过大或为空。")
             body = json.loads(self.rfile.read(n))
             if not isinstance(body, dict):
                 raise TypeError()
-            self.write(handle_api(self.path, body))
+            if self.headers.get("X-Quant-Stream")=="1" and self.path in ("/api/ask","/api/team","/api/debate","/api/risk"):
+                return self.stream_request(body)
+            self.write(self.dispatch(self.path, body))
         except (BrokenPipeError, ConnectionAbortedError, ConnectionResetError):
             pass
         except SafeError as e:
@@ -293,6 +336,8 @@ if __name__ == "__main__":
     ).start()
     telemetry.init()
     arena.startup()
+    import cloud_server
+    threading.Thread(target=cloud_server.expire, daemon=True, name="profile-expiry").start()
     print("QuantAgent  " + url + "   Ctrl+C to stop", flush=True)
     if args.open:
         webbrowser.open(url)

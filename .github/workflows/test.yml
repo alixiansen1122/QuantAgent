@@ -11,7 +11,8 @@ jobs:
         with:
           python-version: '3.12'
       - run: python -m unittest -v
-      - run: node --check web/app.js && node --check web/report.js && node --check web/paper.js && node --check web/lab.js && node --check web/studio.js && node --check web/stream.js && node --check web/research.js
+      - run: for file in web/*.js; do node --check "$file"; done
+      - run: python pack_cloudbase.py "$RUNNER_TEMP/quantagent-check"
       - run: docker compose config --quiet
       - run: docker build -t quantagent-check .
       - run: docker run --rm quantagent-check python -m unittest -q
