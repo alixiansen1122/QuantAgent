@@ -1,0 +1,11 @@
+.market-cache/
+.paper/
+__pycache__/
+.ruff_cache/
+.env*
+*.csv
+*.log
+.venv/
+*.pem
+*.key
+*.zip

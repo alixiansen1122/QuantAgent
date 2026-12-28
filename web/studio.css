@@ -1,0 +1,630 @@
+#labOptions,
+#labPage,
+.studioGrid,
+#stOutput,
+#reportPanel,
+.stSide,
+.raceVisual,
+.simCard,
+#gridResult,
+#liveArena {
+    min-width: 0
+}
+
+#results[hidden],
+#gridResult:empty,
+#draftState:empty {
+    display: none !important
+}
+
+.studioGrid,
+.stSide,
+#stOutput,
+#reportPanel {
+    display: grid;
+    gap: 16px;
+    align-items: start
+}
+
+.studioGrid {
+    grid-template-columns: minmax(284px, 25%) minmax(0, 1fr)
+}
+
+.stSide,
+#stOutput,
+#reportPanel {
+    grid-template-columns: minmax(0, 1fr)
+}
+
+.stAI {
+    padding: 16px 18px;
+    background: linear-gradient(125deg, #10282a, #111923 74%)
+}
+
+.stAI h2 {
+    display: flex;
+    align-items: center;
+    gap: 7px
+}
+
+.stAI svg,
+.emptyArena svg {
+    color: var(--mint);
+    width: 19px;
+    height: 19px
+}
+
+.stFields {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 12px;
+    padding: 15px 18px
+}
+
+.stFields label {
+    font-size: 12px;
+    color: #a5b7cb;
+    min-width: 0
+}
+
+.stFields input,
+.stFields select,
+.stAI textarea {
+    border: 1px solid #2b3b4f;
+    border-radius: 7px;
+    padding: 8px 9px;
+    background: #0b131c;
+    color: var(--fg);
+    width: 100%;
+    font-size: 13px;
+    margin-top: 5px;
+    display: block
+}
+
+.stFields input {
+    font-family: var(--mono)
+}
+
+.stAI textarea {
+    resize: vertical;
+    min-height: 70px;
+    margin: 14px 0 11px;
+    line-height: 1.55
+}
+
+.stAI .hint {
+    margin: 10px 0 0
+}
+
+.stButtons {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 10px;
+    padding: 0 18px
+}
+
+.stFoot {
+    padding: 10px 18px 15px
+}
+
+.stTitle,
+.stLegend,
+.stBottom,
+.stTools,
+.emptyArena {
+    display: flex;
+    gap: 12px;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    padding: 18px 21px
+}
+
+.stTitle {
+    border-bottom: 1px solid var(--edge)
+}
+
+.stTitle h2 {
+    font-size: 18px;
+    margin-top: 5px
+}
+
+.stTitle .flex {
+    flex-wrap: wrap
+}
+
+.stLegend {
+    font-size: 13px;
+    padding: 16px 22px 8px
+}
+
+#reportPanel .testStats {
+    padding: 18px 22px;
+    gap: 12px;
+    flex-wrap: wrap
+}
+
+#reportPanel .testStats .metric b {
+    font-size: clamp(17px, 1.6vw, 24px)
+}
+
+.stChart {
+    display: block;
+    width: 100%;
+    height: auto;
+    fill: #91a6bd;
+    font: 12px var(--mono)
+}
+
+#backtestChart .stChart {
+    min-width: 480px
+}
+
+.stOos {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 16px 22px;
+    flex-wrap: wrap;
+    gap: 12px;
+    border-top: 1px solid var(--edge);
+    border-bottom: 1px solid var(--edge)
+}
+
+.stExplain {
+    font-size: 12px;
+    color: #96aac1;
+    line-height: 1.8;
+    padding: 12px 21px;
+    overflow-wrap: anywhere
+}
+
+.stExplain b {
+    color: var(--fg)
+}
+
+.stExplain details {
+    margin-top: 7px
+}
+
+.stExplain summary {
+    color: var(--mint)
+}
+
+.stExplain p {
+    margin-top: 8px
+}
+
+.stTiles {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 7px;
+    padding: 14px 18px 0
+}
+
+.stTiles div {
+    display: grid;
+    grid-template-columns: 1fr auto;
+    gap: 6px;
+    padding: 11px;
+    background: #172431;
+    border: 1px solid #293745;
+    border-radius: 8px;
+    font: 13px var(--mono)
+}
+
+.stTiles div.best {
+    background: #13322e;
+    border-color: #3fa987
+}
+
+.stTiles small {
+    grid-column: 1/-1;
+    color: var(--muted)
+}
+
+.stBottom .hint {
+    max-width: 65%
+}
+
+.raceSplit {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(490px, .95fr);
+    align-items: center;
+    border-top: 1px solid var(--edge)
+}
+
+.raceVisual {
+    padding: 22px 12px
+}
+
+.raceVisual .hint {
+    padding: 8px 16px
+}
+
+.raceSplit .tableWrap {
+    border-left: 1px solid var(--edge);
+    max-height: 500px
+}
+
+.raceSplit table td,
+.raceSplit th {
+    padding: 10px 11px
+}
+
+.raceSplit .link {
+    padding: 3px
+}
+
+.emptyArena {
+    justify-content: flex-start;
+    color: #cfdaeb
+}
+
+.emptyArena svg {
+    width: 36px;
+    height: 36px;
+    margin: 8px
+}
+
+.emptyArena p {
+    margin: 6px 0 0
+}
+
+.accGrid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 350px), 1fr));
+    gap: 16px
+}
+
+.simCard {
+    padding: 19px 20px
+}
+
+.simCard h2 {
+    font-size: 16px;
+    overflow-wrap: anywhere;
+    max-width: 75%
+}
+
+.simCard>.small {
+    margin-top: 6px
+}
+
+.simCard .row {
+    gap: 10px;
+    flex-wrap: wrap
+}
+
+.simCard p {
+    margin: 14px 0 4px;
+    font-size: 12px
+}
+
+.stBalance {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    flex-wrap: wrap;
+    margin: 14px 0
+}
+
+.stBalance strong {
+    font: 600 24px var(--mono)
+}
+
+.state-running {
+    color: var(--mint)
+}
+
+.state-halted {
+    color: var(--rose)
+}
+
+.state-paused {
+    color: var(--yellow)
+}
+
+.sparkline {
+    width: 34%;
+    max-width: 210px;
+    overflow: visible
+}
+
+.stTools {
+    padding: 10px 0 0;
+    margin-top: 10px;
+    border-top: 1px solid var(--edge);
+    justify-content: flex-start;
+    gap: 14px
+}
+
+.stTools .link {
+    font-size: 13px;
+    padding: 5px 0
+}
+
+.stTools button:last-child {
+    margin-left: auto
+}
+
+.runList {
+    margin: 18px 0
+}
+
+.runList div {
+    padding: 10px 0;
+    border-bottom: 1px solid var(--edge);
+    font-size: 13px
+}
+
+@media(max-width:1220px) {
+    nav {
+        gap: 9px
+    }
+
+    .actions .small {
+        display: none
+    }
+
+    .top {
+        gap: 18px
+    }
+
+    .raceSplit {
+        grid-template-columns: minmax(0, 1fr)
+    }
+
+    .raceSplit .tableWrap {
+        border-top: 1px solid var(--edge);
+        border-left: 0
+    }
+
+    .raceVisual {
+        max-width: 900px;
+        margin: auto;
+        width: 100%
+    }
+}
+
+@media(max-width:1040px) {
+    nav button svg {
+        display: none
+    }
+
+    #settings span {
+        display: none
+    }
+
+    .stOos,
+    .testStats {
+        display: grid;
+        grid-template-columns: repeat(3, minmax(0, 1fr))
+    }
+
+    .stTitle .accent,
+    .stTitle .outline {
+        padding: 8px 10px
+    }
+}
+
+@media(max-width:900px) {
+    .top {
+        flex-wrap: wrap;
+        height: auto;
+        padding-top: 10px;
+        gap: 6px
+    }
+
+    nav {
+        order: 3;
+        width: 100%;
+        justify-content: space-between;
+        height: 44px
+    }
+
+    nav button {
+        font-size: 13px
+    }
+
+    .studioGrid {
+        grid-template-columns: minmax(0, 1fr)
+    }
+
+    .stSide {
+        grid-template-columns: 1fr 1.6fr
+    }
+
+    .stTiles {
+        grid-template-columns: repeat(2, minmax(0, 1fr))
+    }
+}
+
+@media(max-width:680px) {
+    .stSide {
+        grid-template-columns: minmax(0, 1fr)
+    }
+
+    .stFields {
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+        gap: 9px;
+        padding: 12px
+    }
+
+    .stFields input,
+    .stFields select {
+        padding: 8px 5px
+    }
+
+    .stFields label:first-child {
+        grid-column: span 2
+    }
+
+    nav button {
+        font-size: 12px;
+        padding: 0;
+        white-space: nowrap
+    }
+
+    nav {
+        gap: 4px
+    }
+
+    .researchHead #labTabs button {
+        font-size: 12px;
+        padding: 8px 5px;
+        white-space: nowrap
+    }
+
+    .researchHead #labTabs {
+        gap: 2px
+    }
+
+    .stAI,
+    .stTitle,
+    .stOos,
+    .stExplain,
+    .simCard,
+    #reportPanel .testStats,
+    .stLegend {
+        padding: 13px
+    }
+
+    .stChart {
+        font-size: 16px
+    }
+
+    .stTitle h2 {
+        font-size: 16px
+    }
+
+    .stTiles div {
+        font-size: 12px;
+        padding: 7px
+    }
+
+    .stBottom .hint {
+        max-width: 100%
+    }
+
+    .raceVisual {
+        overflow: auto
+    }
+
+    .raceVisual svg {
+        min-width: 480px
+    }
+
+    .emptyArena {
+        display: block
+    }
+}
+
+@media(max-width:360px) {
+    nav button {
+        font-size: 11px
+    }
+
+    .stFields {
+        grid-template-columns: repeat(2, minmax(0, 1fr))
+    }
+
+    .researchHead #labTabs button {
+        padding: 8px 3px;
+        font-size: 11px
+    }
+}
+
+.routeBar {
+    display: flex;
+    gap: 16px;
+    align-items: center;
+    flex-wrap: wrap;
+    padding: 16px 22px;
+    background: linear-gradient(105deg, #102626, #121924)
+}
+
+.routeBar b {
+    color: var(--mint)
+}
+
+.routeBar span,
+.routeBar small {
+    color: var(--muted)
+}
+
+.routeBar small {
+    margin-left: auto
+}
+
+.roleGrid .role {
+    min-width: 0
+}
+
+.roleGrid .role:last-child {
+    grid-column: 1/-1
+}
+
+.roleGrid .role:nth-child(6) {
+    border-color: #79613d
+}
+
+.roleGrid .role:nth-child(6) .spark {
+    color: var(--yellow)
+}
+
+@media(max-width:680px) {
+    .routeBar {
+        gap: 7px
+    }
+
+    .routeBar span {
+        display: none
+    }
+}
+
+#depthGrid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 18px;
+    padding: 9px 18px 14px
+}
+
+#depthGrid:empty {
+    display: none
+}
+
+.level {
+    font: 13px var(--mono);
+    padding: 6px 4px;
+    margin: 2px 0;
+    background: linear-gradient(to left, var(--clr) var(--pct), transparent var(--pct))
+}
+
+.level b {
+    font-weight: 500
+}
+
+.markChart {
+    overflow: auto
+}
+
+.markChart svg {
+    min-width: 610px
+}
+
+@media(max-width:680px) {
+    #depthGrid {
+        gap: 8px;
+        padding: 6px 10px 10px
+    }
+
+    .level {
+        font-size: 11px
+    }
+
+    .stLegend {
+        gap: 4px
+    }
+}

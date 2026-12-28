@@ -1,0 +1,186 @@
+.simTag {
+    font-size: 11px;
+    color: #f7c56d;
+    background: #392f1e;
+    font-weight: 500;
+    border-radius: 5px;
+    padding: 4px 8px;
+    margin-left: 9px
+}
+
+#paperStats {
+    padding: 22px;
+    border-bottom: 1px solid var(--edge)
+}
+
+#paperStats b {
+    font-size: clamp(16px, 1.55vw, 25px);
+    font-weight: 600
+}
+
+#paperGraph svg {
+    height: 115px;
+    width: 100%;
+    margin: 8px 0 0
+}
+
+.compareFee {
+    border-top: 1px solid var(--edge);
+    padding: 10px 20px 14px
+}
+
+.compareFee p {
+    margin-top: 6px
+}
+
+.compareFee button {
+    font-size: 12px;
+    padding: 4px 8px
+}
+
+@media(max-width:500px) {
+    .compareFee {
+        padding: 10px
+    }
+
+    .compareFee button {
+        padding: 4px
+    }
+
+    .compareFee .row {
+        flex-wrap: wrap
+    }
+}
+
+.position {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin: 0 20px;
+    gap: 12px;
+    flex-wrap: wrap;
+    padding: 16px;
+    background: #182330;
+    border-radius: 10px
+}
+
+.position input,
+.position select {
+    background: #101720;
+    border: 1px solid #39485b;
+    border-radius: 6px;
+    padding: 7px 9px;
+    max-width: 122px
+}
+
+.position input {
+    color: white;
+    margin-left: 6px
+}
+
+.position label {
+    font-size: 12px;
+    color: #bbc7da
+}
+
+#fills tr {
+    cursor: pointer;
+    font-size: 12px
+}
+
+#fills td,
+#paperPage th {
+    padding: 12px 13px
+}
+
+#paperPage .reviewStats {
+    grid-template-columns: repeat(4, minmax(0, 1fr))
+}
+
+#paperPage .bar {
+    flex-wrap: wrap;
+    padding-block: 9px
+}
+
+#paperPage .bar .flex {
+    gap: 16px
+}
+
+.dialogContent input[readonly] {
+    color: #9aaec4 !important
+}
+
+@media(max-width:1080px) {
+    .top {
+        gap: 22px
+    }
+
+    nav {
+        gap: 14px
+    }
+
+    .actions {
+        gap: 9px
+    }
+}
+
+@media(max-width:860px) {
+    nav button i {
+        display: none
+    }
+
+    .brand {
+        font-size: 19px
+    }
+
+    .top {
+        gap: 16px
+    }
+}
+
+@media(max-width:680px) {
+    nav {
+        justify-content: space-between
+    }
+
+    .top {
+        gap: 8px
+    }
+
+    .simTag {
+        margin-left: 2px
+    }
+
+    #paperPage .bar .flex {
+        gap: 10px
+    }
+
+    #paperPage .reviewStats {
+        grid-template-columns: repeat(2, minmax(0, 1fr))
+    }
+
+    #paperPage .bar {
+        padding: 12px
+    }
+
+    #paperPage .bar h2 {
+        font-size: 14px
+    }
+
+    .position {
+        margin: 0 10px;
+        padding: 12px
+    }
+
+    .position input {
+        width: 95px
+    }
+
+    #paperFees {
+        font-size: 10px
+    }
+
+    #paperGraph svg {
+        height: 85px
+    }
+}

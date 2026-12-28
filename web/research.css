@@ -1,0 +1,428 @@
+#labTabs {
+    flex-wrap: wrap
+}
+
+#labTabs button {
+    white-space: nowrap
+}
+
+.modeField {
+    grid-column: 1/-1
+}
+
+.executionBar,
+.proposal .row,
+.expResult .row,
+.proposal .flex {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    flex-wrap: wrap
+}
+
+.executionBar {
+    margin-bottom: 7px;
+    justify-content: space-between
+}
+
+#labOptions .proposal {
+    background: linear-gradient(118deg, #122a2e 0%, #101922 40%, #101720 100%)
+}
+
+.proposal {
+    padding: 22px 24px
+}
+
+.proposal h2 {
+    display: flex;
+    gap: 10px;
+    align-items: center;
+    font-size: 18px
+}
+
+.proposal h2 svg {
+    color: var(--mint);
+    width: 21px;
+    height: 21px
+}
+
+.proposal .row {
+    justify-content: space-between
+}
+
+.proposal p {
+    margin: 5px 0
+}
+
+.proposal details {
+    margin-top: 15px;
+    color: var(--muted);
+    font-size: 13px
+}
+
+.proposal .stOos {
+    padding: 17px 0 14px;
+    margin: 15px 0 9px
+}
+
+.composeResearch {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    gap: 14px;
+    margin: 17px 0 8px
+}
+
+.composeResearch textarea,
+.costInputs input {
+    border: 1px solid #314457;
+    background: #0a131c;
+    color: var(--fg);
+    border-radius: 8px;
+    padding: 13px;
+    width: 100%
+}
+
+.composeResearch textarea {
+    resize: vertical;
+    line-height: 1.65
+}
+
+.costInputs label {
+    width: 190px
+}
+
+.costInputs input {
+    display: block;
+    padding: 7px 11px;
+    margin-top: 6px
+}
+
+.costInputs {
+    margin-top: 12px
+}
+
+.presetRow {
+    font-size: 13px
+}
+
+.planDetails {
+    border-top: 1px solid #314052;
+    padding-top: 17px;
+    margin-top: 16px
+}
+
+.checkRow {
+    display: flex;
+    gap: 13px 20px;
+    flex-wrap: wrap;
+    align-items: center;
+    margin: 16px 0;
+    font-size: 13px
+}
+
+.checkRow b {
+    color: var(--muted);
+    font-weight: 500
+}
+
+.checkRow label,
+.planDetails label {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    cursor: pointer
+}
+
+.planDetails>.row:last-child {
+    margin-top: 14px
+}
+
+.experimentLayout {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(225px, 22%);
+    gap: 16px;
+    align-items: start
+}
+
+.experimentBody,
+#activeStudy {
+    display: grid;
+    gap: 16px;
+    min-width: 0;
+    grid-template-columns: minmax(0, 1fr)
+}
+
+#activeStudy:empty {
+    display: none
+}
+
+#runHistory {
+    max-height: 625px;
+    overflow: auto
+}
+
+#runHistory button {
+    width: 100%;
+    display: block;
+    text-align: left;
+    padding: 14px 19px;
+    border: 0;
+    border-left: 3px solid transparent;
+    border-bottom: 1px solid var(--edge);
+    border-radius: 0;
+    background: none
+}
+
+#runHistory button:hover,
+#runHistory .picked {
+    background: #132830;
+    border-left-color: var(--mint)
+}
+
+#runHistory .row {
+    display: flex;
+    align-items: start;
+    justify-content: space-between;
+    gap: 5px;
+    margin-bottom: 4px
+}
+
+#runHistory .row small {
+    flex-shrink: 0
+}
+
+#runHistory b {
+    white-space: normal;
+    overflow-wrap: anywhere;
+    font-size: 13px
+}
+
+.welcomeStudy {
+    padding: 24px
+}
+
+.welcomeStudy>div {
+    display: flex;
+    gap: 16px;
+    align-items: start;
+    padding: 22px 0;
+    border-bottom: 1px solid var(--edge)
+}
+
+.welcomeStudy>div:last-child {
+    border-bottom: 0;
+    padding-bottom: 5px
+}
+
+.welcomeStudy>div>b {
+    font: 18px var(--mono);
+    color: var(--mint)
+}
+
+.welcomeStudy h3,
+.welcomeStudy p {
+    margin: 0 0 5px
+}
+
+.expFold {
+    border-top: 1px solid var(--edge);
+    padding: 14px 20px;
+    font-size: 13px;
+    color: #a9bdd0
+}
+
+.expFold .tableWrap,
+.traceSteps {
+    margin-top: 12px
+}
+
+.traceSteps {
+    max-height: 260px;
+    overflow: auto
+}
+
+.traceStep {
+    display: grid;
+    grid-template-columns: 75px minmax(0, 1fr) 130px 90px;
+    align-items: center;
+    gap: 10px;
+    padding: 9px;
+    border-bottom: 1px solid var(--edge)
+}
+
+.traceStep small {
+    font: 12px var(--mono)
+}
+
+.traceStep small:last-child {
+    text-align: right
+}
+
+.verdict {
+    font-weight: 600;
+    border: 1px solid currentColor;
+    border-radius: 6px;
+    padding: 5px 12px;
+    font-size: 13px
+}
+
+.experimentBody .testStats {
+    padding: 16px 20px;
+    flex-wrap: wrap
+}
+
+.experimentBody .testStats .metric b {
+    font-size: clamp(17px, 1.4vw, 22px)
+}
+
+.experimentBody .stExplain p {
+    margin: 1px 0
+}
+
+#traceLog {
+    max-height: 480px
+}
+
+#traceLog table {
+    font-size: 12px
+}
+
+#traceLog td {
+    padding: 10px 13px
+}
+
+.traceStep b {
+    font-size: 13px;
+    font-weight: 500
+}
+
+@media(max-width:1050px) {
+    .experimentLayout {
+        grid-template-columns: minmax(0, 1fr)
+    }
+
+    #runHistory {
+        max-height: 260px
+    }
+}
+
+@media(max-width:760px) {
+    .researchHead #labTabs {
+        display: grid;
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+        width: 100%;
+        gap: 4px
+    }
+
+    .researchHead #labTabs button {
+        padding: 8px 3px;
+        font-size: 13px
+    }
+
+    .proposal {
+        padding: 15px
+    }
+
+    .composeResearch {
+        grid-template-columns: minmax(0, 1fr);
+        gap: 10px
+    }
+
+    .checkRow {
+        gap: 9px 14px
+    }
+
+    .traceStep {
+        grid-template-columns: 52px 1fr 64px;
+        gap: 5px;
+        padding: 7px 0
+    }
+
+    .traceStep small:first-of-type {
+        display: none
+    }
+
+    .experimentBody .stTitle {
+        padding: 14px
+    }
+
+    .proposal .stOos,
+    .experimentBody .testStats {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 14px
+    }
+
+    .costInputs label {
+        width: 100%
+    }
+}
+
+.studyMatrix {
+    width: 100%
+}
+
+.studyMatrix td,
+.studyMatrix th {
+    padding: 10px 15px
+}
+
+.resultBar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    min-width: 118px
+}
+
+.resultBar>div {
+    position: relative;
+    flex: 1;
+    background: #1c2a39;
+    height: 9px;
+    border-radius: 3px
+}
+
+.resultBar>div:after {
+    content: "";
+    position: absolute;
+    top: -3px;
+    bottom: -3px;
+    left: 50%;
+    border-left: 1px solid #6b8398
+}
+
+.resultBar i {
+    position: absolute;
+    top: 0;
+    bottom: 0;
+    border-radius: 2px
+}
+
+.resultBar b {
+    min-width: 64px;
+    text-align: right;
+    font: 13px var(--mono)
+}
+
+.exposureBox {
+    margin-bottom: 16px
+}
+
+#activeStudy:has(.testStats) table:not(.studyMatrix) td,
+#activeStudy:has(.testStats) table:not(.studyMatrix) th {
+    font-size: 12px;
+    padding: 10px 12px;
+    white-space: normal;
+    overflow-wrap: anywhere;
+    text-align: left
+}
+
+#activeStudy .tableWrap table:not(.studyMatrix) {
+    min-width: 640px;
+    width: 100%
+}
+
+#activeStudy .tableWrap table:not(.studyMatrix) td:last-child {
+    min-width: 65px
+}

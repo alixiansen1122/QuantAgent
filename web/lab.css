@@ -1,0 +1,456 @@
+.top {
+    gap: clamp(15px, 3vw, 45px)
+}
+
+nav {
+    gap: clamp(10px, 1.6vw, 25px)
+}
+
+#labPage {
+    display: grid;
+    gap: 16px
+}
+
+.researchHead,
+.intro,
+.posRow,
+.parameters,
+.orderForm,
+.testStats,
+.newsRow,
+.roleGrid {
+    display: flex;
+    align-items: center;
+    gap: 16px
+}
+
+.researchHead,
+.intro,
+.posRow,
+.testStats {
+    justify-content: space-between
+}
+
+.researchHead {
+    min-height: 44px;
+    flex-wrap: wrap
+}
+
+.researchHead .periods {
+    padding: 4px;
+    background: var(--panel);
+    border: 1px solid var(--edge);
+    border-radius: 10px
+}
+
+.researchHead .periods button {
+    font-size: 14px;
+    padding: 8px 16px
+}
+
+.researchHead .periods .active {
+    background: #1c433c
+}
+
+#results {
+    display: grid;
+    gap: 16px;
+    min-width: 0
+}
+
+#labPage>* {
+    min-width: 0
+}
+
+#labPage select,
+#labPage input,
+.qaSelect,
+.orderForm input {
+    padding: 8px 11px;
+    color: #deebfa;
+    background: #0c141e;
+    border-radius: 7px;
+    border: 1px solid #2d3c4e;
+    font-size: 13px;
+    outline-color: var(--mint)
+}
+
+.parameters,
+.orderForm {
+    align-items: flex-end;
+    flex-wrap: wrap;
+    gap: 14px;
+    padding: 18px 22px
+}
+
+.orderForm {
+    padding: 14px 20px;
+    background: #141e29;
+    border-block: 1px solid var(--edge)
+}
+
+.parameters label,
+.orderForm label {
+    flex: 1;
+    font-size: 12px;
+    color: var(--muted);
+    min-width: 100px
+}
+
+.parameters label:first-child {
+    flex: 1.5;
+    min-width: 140px
+}
+
+.parameters select,
+.parameters input,
+.orderForm input,
+.orderForm select {
+    display: block;
+    width: 100%;
+    margin-top: 7px
+}
+
+.orderForm .outline {
+    background: #422331;
+    border-color: #633444
+}
+
+.orderForm button {
+    height: 39px;
+    min-width: 90px
+}
+
+.orderForm button:disabled {
+    cursor: not-allowed;
+    opacity: .35
+}
+
+#paperPage #book {
+    padding-block: 15px
+}
+
+#paperPage #paperStats {
+    padding-block: 16px
+}
+
+#paperPage #paperGraph svg {
+    height: 90px
+}
+
+#paperPage #budgetLine {
+    padding-bottom: 0;
+    color: var(--muted)
+}
+
+#budgetLine b {
+    color: var(--fg)
+}
+
+#posList .posRow,
+#pendingList .posRow {
+    padding: 16px 20px;
+    flex-wrap: wrap;
+    border-bottom: 1px solid var(--edge);
+    font-size: 13px
+}
+
+.posRow div>b[id] {
+    display: block;
+    font: 14px var(--mono)
+}
+
+.posRow .flex {
+    gap: 14px
+}
+
+#paperPage .paperTop {
+    order: 0
+}
+
+#paperPage #openOrders {
+    order: 0
+}
+
+#paperPage .link:hover {
+    color: var(--mint)
+}
+
+#paperPage .compareFee {
+    padding-block: 9px
+}
+
+.testStats,
+.intro {
+    padding: 22px;
+    flex-wrap: wrap
+}
+
+.testStats {
+    background: linear-gradient(110deg, #11262b, #101720 80%)
+}
+
+.testStats .metric b {
+    font-size: 23px
+}
+
+#backtestChart {
+    padding: 0 15px;
+    overflow: auto
+}
+
+#backtestChart svg {
+    width: 100%;
+    height: auto;
+    min-width: 660px;
+    display: block;
+    max-height: 395px;
+    font: 13px var(--mono)
+}
+
+.intro p {
+    margin-top: 6px;
+    max-width: 800px
+}
+
+.intro .flex {
+    flex-wrap: wrap
+}
+
+.newsRow {
+    border-top: 1px solid var(--edge);
+    padding: 17px 22px;
+    display: grid;
+    grid-template-columns: 124px 1fr 116px
+}
+
+.newsRow div:last-child {
+    text-align: right;
+    font: 15px var(--mono)
+}
+
+.newsRow a {
+    display: inline;
+    color: #d9e3ef;
+    line-height: 1.8;
+    font-weight: 500
+}
+
+.newsRow a:hover {
+    color: var(--mint)
+}
+
+.newsRow .tag {
+    margin: 0 9px 0 0;
+    color: #b6c9e1
+}
+
+.roleGrid {
+    align-items: stretch;
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr))
+}
+
+.role {
+    padding: 22px
+}
+
+.role .spark {
+    gap: 10px;
+    justify-content: start
+}
+
+.role:nth-child(2) .spark {
+    color: var(--purple)
+}
+
+.role:nth-child(3) .spark {
+    color: var(--yellow)
+}
+
+.role p {
+    line-height: 1.95;
+    margin: 16px 0;
+    overflow-wrap: anywhere
+}
+
+.role pre {
+    max-height: 340px;
+    overflow: auto
+}
+
+.waitBox {
+    padding: 50px 20px;
+    text-align: center;
+    color: #a6b8cb
+}
+
+.example {
+    display: block;
+    width: 100%;
+    text-align: left;
+    margin: 8px 0;
+    padding: 12px;
+    background: var(--soft)
+}
+
+@media(max-width:1110px) {
+    .top .small {
+        display: none
+    }
+
+    .top .actions {
+        gap: 9px
+    }
+
+    .top {
+        gap: 16px
+    }
+
+    nav {
+        gap: 13px
+    }
+}
+
+@media(max-width:940px) {
+    nav button i {
+        display: none
+    }
+
+    .top .quiet span {
+        display: none
+    }
+
+    .roleGrid {
+        grid-template-columns: 1fr
+    }
+
+    .testStats {
+        display: grid;
+        grid-template-columns: repeat(3, 1fr)
+    }
+
+    .testStats .metric b {
+        font-size: 18px
+    }
+
+    .intro {
+        gap: 12px
+    }
+
+    .orderForm {
+        flex-wrap: wrap
+    }
+}
+
+@media(max-width:780px) {
+    .top {
+        flex-wrap: wrap;
+        height: auto;
+        padding-top: 12px;
+        gap: 8px
+    }
+
+    nav {
+        order: 3;
+        width: 100%;
+        height: 43px;
+        justify-content: space-between;
+        gap: 6px
+    }
+
+    nav button {
+        font-size: 13px;
+        padding-inline: 4px
+    }
+
+    .testStats {
+        padding: 14px
+    }
+
+    .newsRow {
+        grid-template-columns: 1fr 82px;
+        padding: 14px;
+        gap: 6px
+    }
+
+    .newsRow>div:first-child {
+        grid-column: 1/-1
+    }
+
+    .newsRow br {
+        display: none
+    }
+
+    .newsRow>div:last-child {
+        font-size: 13px
+    }
+
+    .researchHead .periods {
+        width: 100%;
+        justify-content: space-between
+    }
+
+    .researchHead .periods button {
+        padding: 8px 11px;
+        font-size: 13px
+    }
+
+    .parameters,
+    .orderForm {
+        padding: 14px;
+        gap: 10px
+    }
+
+    .parameters label,
+    .orderForm label {
+        min-width: 114px
+    }
+
+    .testStats .metric b {
+        font-size: 15px
+    }
+
+    .orderForm .accent,
+    .orderForm .outline {
+        flex: 1
+    }
+
+    .intro .hint {
+        font-size: 12px
+    }
+
+    .posRow .flex {
+        width: 100%;
+        justify-content: space-between
+    }
+
+    #paperPage .flex {
+        flex-wrap: wrap
+    }
+
+    .posRow {
+        gap: 9px
+    }
+
+    .top .brand {
+        font-size: 19px
+    }
+
+    #labPage {
+        gap: 10px
+    }
+
+    .researchHead {
+        gap: 10px
+    }
+
+    .testStats {
+        gap: 9px
+    }
+
+    #results .bar {
+        flex-wrap: wrap;
+        padding: 12px
+    }
+}

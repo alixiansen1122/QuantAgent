@@ -1,0 +1,17 @@
+name: Offline checks
+on: [push, pull_request]
+permissions:
+  contents: read
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: python -m unittest -v
+      - run: node --check web/app.js && node --check web/report.js && node --check web/paper.js && node --check web/lab.js && node --check web/studio.js && node --check web/stream.js && node --check web/research.js
+      - run: docker compose config --quiet
+      - run: docker build -t quantagent-check .
+      - run: docker run --rm quantagent-check python -m unittest -q
