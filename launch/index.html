@@ -28,6 +28,7 @@ button{background:var(--mint);border-radius:8px;color:#0a1611;font-weight:600;pa
 <p id="detail">服务空闲后需要一点时间启动。连接成功后将自动进入，无需刷新。</p>
 <div id="loading"><progress aria-label="连接中"></progress><small id="elapsed">正在检查服务状态…</small></div>
 <div id="fail" hidden><button id="again" type="button">重新连接</button><a href="https://github.com/alixiansen1122/QuantAgent" rel="noreferrer">查看项目源码</a></div>
+<p style="margin:18px 0 0"><a href="./QuantAgent.pdf" target="_blank" rel="noopener noreferrer">先看历史案例研报 ↗</a></p>
 <noscript>请启用 JavaScript 后刷新此页。</noscript>
 </main>
 <script>
@@ -65,7 +66,7 @@ function connect() {
             done=true;
             clearInterval(watch);
             el("state").textContent="正在进入工作台";
-            location.replace(root);
+            location.replace(root+(location.hash==="#showcase"?"#showcase":""));
         }
         const timeout=setTimeout(()=>next(false),8500);
         img.onload=()=>next(img.naturalWidth>0);

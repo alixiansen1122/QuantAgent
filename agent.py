@@ -63,7 +63,8 @@ def configure_session():
 
 
 def send(config, messages, tools=None, *, system=SYSTEM):
-    with telemetry.span("模型调用", "LLM") as event:
+    import workspace
+    with telemetry.span("模型调用", "LLM") as event, workspace.meter(config,event):
         return _request(config, messages, tools, system, event)
 
 
@@ -146,6 +147,8 @@ def _request(config, messages, tools, system, event):
         streaming = bool(telemetry.OUTPUT.get() and not tools and system == SYSTEM and not local)
         if streaming:
             body["stream"] = True
+            if parsed.hostname in ("dashscope.aliyuncs.com","api.openai.com","api.deepseek.com"):
+                body["stream_options"]={"include_usage":True}
         req = urllib.request.Request(
             url, json.dumps(body).encode(), headers, method="POST"
         )

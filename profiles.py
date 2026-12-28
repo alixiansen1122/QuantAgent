@@ -20,7 +20,7 @@ DB = Path(__file__).parent / ".paper" / "profiles.sqlite3"
 GUARD = threading.Lock()
 ATTEMPTS = []
 AUTH_SLOTS = threading.BoundedSemaphore(2)
-FILES = ("ledger.json", "strategies.json", "memories.json")
+FILES = ("ledger.json", "strategies.json", "memories.json","margin.json","quantlab.json","workspace.json")
 
 
 def store(op, uid, expected=0, body=""):
@@ -114,6 +114,11 @@ class Profile:
         state = json.loads(zlib.decompress(base64.b64decode(self.info["saved"])))
         for f in FILES:
             if f in state:
+                if f=="quantlab.json":
+                    cfg=json.loads(state[f])
+                    if cfg.get("forward"):
+                        cfg["forward"]["paused"]=True
+                    state[f]=json.dumps(cfg,ensure_ascii=False)
                 (folder/f).write_text(state[f],encoding="utf8")
         with closing(sqlite3.connect(folder/"research.sqlite3")) as db,db:
             db.execute("CREATE TABLE runs(id TEXT PRIMARY KEY, started INT, payload TEXT)")

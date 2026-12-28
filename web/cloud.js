@@ -70,7 +70,7 @@ const publicDemoFeed = (() => {
             tasks.push(history(spec.symbol,spec.period,spec.count),quote(spec.symbol));
             if(path==="debate")tasks.push(history(spec.symbol,"5m",900));
         }
-        if (path === "market" || path === "team") tasks.push(snapshot(sym,body.period));
+        if (path === "market" || path === "team" || (path==="mcp" && body.name)) tasks.push(snapshot(sym,body.period));
         if (["validate","optimize","race","team","backtest"].includes(path)) {
             tasks.push(history(sym || spec.symbol,body.period || spec.period,+spec.count || 500));
         }
@@ -149,5 +149,5 @@ const publicDemoFeed = (() => {
             finally { busy=false }
         }, 2500);
     }
-    return {prepare,depth,track};
+    return {prepare,depth,track,get,history,quote,snapshot};
 })();

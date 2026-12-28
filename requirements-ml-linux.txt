@@ -1,0 +1,5 @@
+# Linux x86-64, CPython 3.12. Separate worker processes, one CPU thread per fit.
+lightgbm==4.6.0 --hash=sha256:cb19b5afea55b5b61cbb2131095f50538bd608a00655f23ad5d25ae3e3bf1c8d
+xgboost-cpu==3.0.4 --hash=sha256:151007039c0ff22f90ef18c568c7b1b70d3782e72cdbb3be00837b2457c86f74
+numpy==2.2.6 --hash=sha256:fd83c01228a688733f1ded5201c678f0c53ecc1006ffbc404db9f7a899ac6249
+scipy==1.15.3 --hash=sha256:271e3713e645149ea5ea3e97b57fdab61ce61333f97cfae392c28ba786f9bb49

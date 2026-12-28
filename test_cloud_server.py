@@ -133,4 +133,7 @@ class CloudDemoTests(unittest.TestCase):
             self.assertTrue((dest / "web/index.html").is_file())
             for item in dest.rglob("*"):
                 self.assertFalse(item.name.startswith((".", "test_")))
+                if item == dest / "web/case.json":
+                    self.assertNotRegex(item.read_text(encoding="utf8"),r'(?i)sk-|"(?:key|token|ticket|session|config|proof)"')
+                    continue
                 self.assertNotIn(item.suffix, {".db", ".sqlite3", ".csv", ".json"})

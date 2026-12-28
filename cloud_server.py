@@ -14,6 +14,7 @@ from pathlib import Path
 import agent
 import arena
 import cloud_feed
+import companion
 import market
 import paper
 import profiles
@@ -33,6 +34,7 @@ QWEN = {
 }
 PUBLIC = {"/api/config"}
 PRIVATE = {
+    "/api/margin","/api/quantlab","/api/workspace","/api/calendar","/api/stocks","/api/benchmark","/api/mcp",
     "/api/desk","/api/risk","/api/debate","/api/automate","/api/memory",
     "/api/market", "/api/news", "/api/feed",
     "/api/plan", "/api/study", "/api/task", "/api/monitor", "/api/draft",
@@ -41,6 +43,9 @@ PRIVATE = {
     "/api/paper", "/api/import", "/api/model", "/api/ask",
 }
 LIMIT = threading.BoundedSemaphore(20)
+# Visitors have different worker processes. Limit the memory used by native
+# training across all of them, including comparisons against a saved version.
+TRAINING = threading.BoundedSemaphore(1)
 
 
 def prune_tickets():
@@ -65,7 +70,7 @@ def issue_ticket(key):
 def attach_model(visitor, path, body):
     # Never merge an untrusted destination, model or credential with a bound key.
     if path not in {"/api/model", "/api/ask", "/api/team", "/api/command", "/api/debate",
-                    "/api/plan", "/api/draft", "/api/study"}:
+                    "/api/plan", "/api/draft", "/api/study", "/api/benchmark"}:
         return body
     config = body if path == "/api/model" else body.get("config")
     if not isinstance(config, dict) or config.get("format") != "presenter":
@@ -87,6 +92,10 @@ def init_visitor(folder, local=False):
     arena.FILE = Path(folder) / "strategies.json"
     telemetry.init(Path(folder) / "research.sqlite3")
     arena.startup()
+    import margin
+    margin.startup()
+    if local:
+        companion.startup()
     threading.Thread(target=paper.run_matcher, daemon=True).start()
 
 
@@ -102,6 +111,8 @@ def run_visitor(path, body, pipe=None):
         finally:
             telemetry.OUTPUT.reset(tok)
             pipe.close()
+    if path == "/api/uplink":
+        return companion.push(body)
     if market.DEMO_FEED:
         cloud_feed.ingest(body.pop("_feed", []))
     if path == "/api/feed":
@@ -112,6 +123,7 @@ def run_visitor(path, body, pipe=None):
 class Visitor:
     def __init__(self, profile=None, local=False):
         self.profile = profile
+        self.companion = companion.Grant() if profile and not local else None
         self.presenter = None
         self.last = time.monotonic()
         self.pending = 0
@@ -140,6 +152,8 @@ class Visitor:
 
     def close(self):
         self.presenter = None
+        if self.companion:
+            self.companion.clear()
         self.worker.shutdown(wait=True, cancel_futures=True)
         self.folder.cleanup()
 
@@ -212,7 +226,53 @@ def profile_request(body,token,local):
     return v.profile.status()
 
 
+def uplink(body):
+    pairing = "code" in body
+    allowed = {"code"} if pairing else {"token","history","quotes","funding"}
+    fingerprint = companion.digest(body.get("code" if pairing else "token"))
+    if not fingerprint or set(body)-allowed:
+        raise SafeError("无效的行情凭证或字段。")
+    with LOCK:
+        for v in SESSIONS.values():
+            if not v.profile or not v.companion or time.monotonic()-v.last>=IDLE:
+                continue
+            result = v.companion.accept(fingerprint,pairing)
+            if result is None:
+                continue
+            if pairing:
+                v.last = time.monotonic()
+                return result
+            if v.pending >= 5:
+                raise SafeError("当前会话繁忙，请稍后再试。")
+            v.pending += 1
+            v.last = time.monotonic()
+            break
+        else:
+            raise SafeError("行情配对已失效，请在登录页面重新配对。")
+    try:
+        payload = {k:body[k] for k in allowed-{"token"} if k in body}
+        result = v.run("/api/uplink",payload)
+        v.profile.sync(Path(v.folder.name))
+        if v.profile.error:
+            with LOCK:
+                v.companion.clear()
+            raise SafeError("档案同步异常，行情配对已停止。")
+        return result
+    finally:
+        with LOCK:
+            v.pending -= 1
+
+
 def route(path, body, token, local=False, signed=False):
+    if path=="/api/uplink" and not local:
+        return uplink(body)
+    if path=="/api/companion":
+        with LOCK:
+            v = SESSIONS.get(token)
+            if local or not signed or not v or not v.profile or not v.companion or time.monotonic()-v.last>=IDLE:
+                raise SafeError("请先登录云端账户，再配对行情守护。")
+            v.last = time.monotonic()
+            return v.companion.manage(body.get("action","status"))
     if path=="/api/profile":
         return profile_request(body,token,local)
     if path == "/api/presenter":
@@ -257,9 +317,19 @@ def route(path, body, token, local=False, signed=False):
         visitor.pending += 1
         visitor.last = time.monotonic()
     try:
-        result = visitor.run(path,body)
+        training = path == "/api/quantlab" and body.get("action", "run") in ("run","compare")
+        if training and not TRAINING.acquire(timeout=8):
+            raise SafeError("其他组合实验正在训练，请稍后重试。")
+        try:
+            result = visitor.run(path,body)
+        finally:
+            if training:
+                TRAINING.release()
         if visitor.profile:
-            change = path in ("/api/deploy","/api/automate","/api/debate","/api/confirm","/api/control") or (
+            change = path in ("/api/deploy","/api/automate","/api/debate","/api/confirm","/api/control","/api/benchmark") or (
+                path=="/api/workspace" and body.get("action")=="save") or (
+                path=="/api/quantlab" and body.get("action") in ("save","forward","pause")) or (
+                path=="/api/margin" and (body.get("action","view")!="view" or result.get("changed"))) or (
                 path=="/api/paper" and body.get("action","view")!="view") or (
                 path=="/api/task" and result.get("status") in ("已完成","完成","失败","已取消"))
             try:

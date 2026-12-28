@@ -7,6 +7,7 @@ import secrets
 import threading
 import time
 from concurrent.futures import ThreadPoolExecutor
+from contextvars import copy_context
 from statistics import fmean, pstdev
 
 import arena
@@ -255,7 +256,7 @@ def debate(b):
                   news=news["facts"],signal=signal)
     cfg=b.get("config")
     log.emit("step","多方与空方 · 并行审阅同一份证据")
-    jobs=[POOL.submit(team.interpret,cfg,role,evidence) for role in
+    jobs=[POOL.submit(copy_context().run,team.interpret,cfg,role,evidence) for role in
           ("多方，列出支持该策略继续模拟的证据及反例","空方，质疑过拟合、成交成本和下行风险")]
     bull,bear=[j.result() for j in jobs]
     log.emit("step","风控官 · 汇总异议并复核模拟权限")

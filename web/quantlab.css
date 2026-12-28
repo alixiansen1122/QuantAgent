@@ -1,0 +1,76 @@
+#quantlabPage{padding-bottom:18px}
+#quantlabPage .qlTop,#quantlabPage .qlControls,#quantlabPage .bar,#quantlabPage .qlKeys,#qlMeta{
+    display:flex;align-items:center;gap:12px;flex-wrap:wrap
+}
+#quantlabPage .qlTop{justify-content:space-between;margin:2px 0 16px}
+#quantlabPage h1{font-size:22px;letter-spacing:.5px}
+#qlTabs{flex-wrap:wrap;gap:4px}
+#qlTabs button{font-size:14px}
+#quantlabPage .qlControls{align-items:flex-end}
+#quantlabPage .qlControls label{display:grid;gap:6px;color:var(--muted);font-size:12px;flex:1}
+#quantlabPage .qlControls b{align-self:center;padding-top:22px;min-width:96px}
+#quantlabPage .qlControls button{min-height:38px}
+#qlForm input,#qlForm select,#qlName{
+    color:var(--fg);background:#0b131c;border:1px solid #344453;border-radius:7px;padding:8px 10px;
+    font-size:14px;height:38px;width:100%;min-width:88px
+}
+#qlForm select[name=policy]{min-width:117px}
+#qlName{width:155px}
+#qlRun{min-width:120px}
+#qlAdvanced{border-top:1px solid var(--edge);padding-top:12px;margin-top:16px}
+#qlAdvanced summary{font-size:13px;color:var(--mint)}
+#qlAdvanced h3{font-size:14px;font-weight:500;margin:18px 0 8px}
+#qlAdvanced .qlControls+.qlControls{margin-top:14px}
+#qlReset{padding:0 18px}
+#qlStatus,#qlMeta,#quantlabPage .qlNote,#quantlabPage small{
+    font-size:12px;color:var(--muted);line-height:1.7
+}
+#qlStatus{margin:12px 0 4px}
+#qlStatus.warn{color:var(--yellow)}
+#quantlabPage[aria-busy=true] #qlStatus{color:var(--mint)}
+#qlMeta{justify-content:space-between;margin-bottom:14px}
+#qlMeta:empty{display:none}
+#qlResults,#quantlabPage .qlGrid,#quantlabPage .qlMetrics{display:grid;gap:16px;grid-template-columns:minmax(0,1fr)}
+#quantlabPage .qlGrid{grid-template-columns:minmax(0,1.5fr) minmax(352px,1fr)}
+#quantlabPage .qlGrid.qlHalf{grid-template-columns:repeat(2,minmax(0,1fr))}
+#quantlabPage .qlMetrics{grid-template-columns:repeat(6,minmax(0,1fr));background:linear-gradient(110deg,#10272a,#101821 42%);padding:18px;gap:0}
+#quantlabPage .qlMetrics>div{padding:0 16px;min-width:0}
+#quantlabPage .qlMetrics>div+div{border-left:1px solid var(--edge)}
+#quantlabPage .qlMetrics strong{display:block;font:600 clamp(18px,1.65vw,25px)/1.35 var(--mono);margin-top:6px;overflow-wrap:anywhere}
+#quantlabPage .qlPad{padding:16px 20px}
+#quantlabPage .bar{justify-content:space-between;min-height:54px;padding:10px 20px}
+#quantlabPage .qlBlock .qlNote{margin:12px 0}
+#quantlabPage .qlNote:last-child{margin-bottom:0}
+#quantlabPage .qlEmpty{padding:28px 12px;text-align:center}
+#quantlabPage .qlKeys{font-size:12px;color:var(--purple)}
+#quantlabPage .qlChart{display:block;width:100%;height:auto;fill:var(--muted);font:13px var(--mono);margin:12px auto}
+#quantlabPage .qlScroll{overflow:auto;max-height:470px}
+#quantlabPage table{width:100%;border-collapse:collapse;white-space:nowrap;font-size:13px}
+#quantlabPage :is(th,td){font-size:13px;padding:10px;text-align:right;border-bottom:1px solid var(--edge)}
+#quantlabPage th{position:sticky;top:0;z-index:1;background:#15212d;color:var(--muted);font-weight:400}
+#quantlabPage :is(th,td):first-child{text-align:left}
+#quantlabPage tbody tr:hover{background:#121e2a}
+#quantlabPage .qlHeat{display:inline-block;background:linear-gradient(90deg,#183c37 var(--qlFill),transparent 0);padding:0 6px;border-radius:3px;color:var(--mint);min-width:64px}
+#quantlabPage .qlChecks{display:grid;gap:10px;line-height:1.75}
+#quantlabPage .qlChecks span{margin-right:7px}
+@media(max-width:1050px){
+    #quantlabPage .qlGrid{grid-template-columns:minmax(0,1fr)}
+    #quantlabPage .qlMetrics{grid-template-columns:repeat(3,minmax(0,1fr));row-gap:16px}
+    #quantlabPage .qlMetrics>div:nth-child(4){border:0}
+    #quantlabPage .qlChart{max-width:850px}
+}
+@media(max-width:720px){
+    #quantlabPage .qlGrid.qlHalf{grid-template-columns:minmax(0,1fr)}
+    #quantlabPage .qlPad,#quantlabPage .bar{padding:12px}
+    #quantlabPage .qlControls{gap:8px}
+    #quantlabPage .qlMetrics{padding:12px 2px;grid-template-columns:repeat(2,minmax(0,1fr))}
+    #quantlabPage .qlMetrics>div:nth-child(4){border-left:1px solid var(--edge)}
+    #quantlabPage .qlMetrics>div:nth-child(odd){border:0}
+    #quantlabPage .qlMetrics>div{padding:0 12px}
+    #quantlabPage .qlControls label{flex:1 0 42%}
+    #quantlabPage .qlChart{font-size:17px}
+    #qlRun{flex:1 0 42%}
+    #qlTabs button{font-size:13px;padding:6px 8px}
+    #qlName{width:135px}
+    #quantlabPage table,#quantlabPage :is(th,td){font-size:12px;padding:8px 6px}
+}

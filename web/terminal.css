@@ -1,0 +1,182 @@
+/* The terminal has its own subgrid and keeps the rest of the dashboard intact. */
+#terminalPage {
+    --qt-border: #24313e;
+    --qt-empty: #0d141d;
+    --gutter: 12px;
+    font-size: 13px;
+    color: var(--fg);
+    padding-bottom: 6px
+}
+#terminalPage .box { min-width: 0; border-radius: 12px }
+#terminalPage small { display: block; font-size: 11px; color: var(--muted); font-weight: 400 }
+#terminalPage small.pos { color: var(--mint) }
+#terminalPage small.neg { color: var(--rose) }
+#terminalPage small.warn { color: var(--yellow) }
+#terminalPage button:not(.accent,.outline) { font-size: 12px; border-radius: 6px }
+#terminalPage button:disabled { cursor: not-allowed; opacity: .5 }
+#terminalPage select {
+    border: 1px solid var(--qt-border);
+    background: #121d29;
+    padding: 5px 7px;
+    border-radius: 6px;
+    color: #dce8f4;
+    font-size: 12px
+}
+#qtTop, #qtMetrics, .qtActions, .qtHead, .qtBar, .qtBar>div, .qtWatchTools, .qtPosition, #qtSelection, .qtLegend {
+    display: flex;
+    align-items: center;
+    gap: 10px
+}
+#qtTop {
+    padding: 13px 16px;
+    margin-bottom: var(--gutter);
+    flex-wrap: wrap;
+    gap: clamp(14px, 2vw, 32px);
+    background: linear-gradient(115deg,#0e2325,#101720 36%)
+}
+#qtTop #qtPair {
+    background: transparent;
+    color: var(--fg);
+    font-size: 18px;
+    font-weight: 650;
+    padding: 0;
+    border: none;
+    min-height: 28px
+}
+#qtPair option { background: var(--panel) }
+#qtTop #qtLast strong { font: 600 22px/1.25 var(--mono) }
+#qtMetrics { flex: 1; justify-content: space-around; gap: 8px }
+#qtMetrics b { font: 600 13px/1.8 var(--mono) }
+#qtTop .qtActions { margin-left: auto }
+.qtGrid {
+    display: grid;
+    grid-template-areas: "left center right";
+    grid-template-columns: minmax(232px,1.06fr) minmax(0,3.3fr) minmax(235px,1.14fr);
+    align-items: start;
+    gap: var(--gutter)
+}
+.qtGrid[data-layout=flip] { grid-template-areas: "right center left" }
+.qtGrid[data-layout=wide] { grid-template-areas: "center center" "left right"; grid-template-columns: repeat(2,minmax(0,1fr)) }
+.qtGrid[data-layout=wide] .qtSide { grid-template-columns: repeat(2,minmax(0,1fr)) }
+.qtSide,.qtCenter { display: grid; gap: var(--gutter); min-width: 0; align-items: start; grid-template-columns: minmax(0,1fr) }
+.qtLeft { grid-area: left }
+.qtCenter { grid-area: center }
+.qtRightSide { grid-area: right }
+.qtHead { padding: 10px 14px; border-bottom: 1px solid var(--qt-border); min-height: 45px; gap: 7px }
+.qtHead h3 { margin-right: auto; font-size: 14px }
+#terminalPage .qtMove { width: 20px; height: 22px; font-size: 16px; color: var(--muted) }
+#terminalPage .qtMove:hover { color: var(--mint); background: var(--soft) }
+#terminalPage .qtLink { color: var(--mint) }
+#terminalPage .qtLink:hover { text-decoration: underline }
+.qtCaption { padding: 12px 14px; font-size: 12px }
+#terminalPage .qtCaption>small { margin-top: 9px }
+#terminalPage .qtEmpty { font-size: 12px; color: var(--muted); padding: 20px 8px; text-align: center }
+#terminalPage [aria-pressed=true]:not([data-star]) { background: #133c34; color: #73f1c8 }
+#terminalPage .qtBar button:not(.qtLink),#terminalPage #qtStars {
+    padding: 5px 8px;
+    min-height: 27px;
+    color: #a1b1c5
+}
+#terminalPage .qtBar button[aria-pressed=true],#terminalPage #qtStars[aria-pressed=true] { color: var(--mint) }
+#terminalPage .qtBar button:hover,#terminalPage #qtStars:hover { color: var(--mint); background: var(--soft) }
+.qtBar { flex-wrap: wrap; padding: 7px 12px; gap: 2px; border-bottom: 1px solid var(--qt-border) }
+.qtBar>div { gap: 2px; flex-wrap: wrap }
+.qtBar .qtRight { margin-left: auto }
+.qtBar .qtRight svg { width: 15px; height: 15px }
+#terminalPage .qtBar select { padding: 4px }
+.qtIndicators { padding: 5px 12px }
+.qtIndicators>span { width: 1px; height: 14px; background: #374655; margin: 0 6px }
+.qtLegend { flex-wrap: wrap; padding: 8px 15px; color: #bac9db; font-size: 11px; gap: 3px 9px; min-height: 52px }
+.qtLegend b { font-weight: 500 }
+.qtLegend span { font-family: var(--mono) }
+.qtCanvas { height: clamp(310px,43vh,520px); min-height: 210px }
+#qtChart canvas { width: 100%; height: 100%; background: var(--panel); cursor: crosshair; touch-action: pan-y pinch-zoom }
+#qtChart canvas:focus-visible { outline: 1px solid var(--mint); outline-offset: -1px }
+#qtChart .qtBottom { justify-content: space-between; padding: 4px 12px }
+#qtChart #qtTwin { border-bottom: 1px solid var(--qt-border) }
+#qtChart #qtAltRead { min-height: 31px; padding-bottom: 0 }
+#qtChart #qtAlt { height: 128px }
+#qtSelection { padding: 10px 12px; font-size: 12px; gap: 12px; flex-wrap: wrap }
+#qtSelection span { color: #91c5ff }
+#qtSelection [data-clear] { margin-left: auto }
+.qtNoScroll { overflow: hidden }
+#terminalPage #qtChart.qtZoom {
+    position: fixed;
+    inset: 10px;
+    z-index: 25;
+    box-shadow: 0 0 0 20px #06090e;
+    display: flex;
+    flex-direction: column;
+    overflow-y: auto
+}
+.qtZoom>* { flex-shrink: 0 }
+.qtZoom .qtCanvas { flex: 1 }
+#terminalPage .qtZoom #qtAlt { height: clamp(110px,20vh,230px) }
+.qtPosition { justify-content: space-between; flex-wrap: wrap }
+#qtLedger { color: #b2c3d8; font-size: 12px }
+#qtLedger .qtPosition b { color: var(--fg) }
+.qtWatchTools { padding: 10px 11px 6px; justify-content: space-between }
+.qtPairRow { display: flex; align-items: center; gap: 4px; padding: 0 10px }
+#terminalPage .qtPairRow [data-star] { min-width: 18px; font-size: 15px; color: var(--muted); padding: 5px 0 }
+#terminalPage .qtPairRow [data-star][aria-pressed=true] { color: var(--yellow) }
+.qtPairRow [data-pair] { flex: 1; text-align: left; justify-content: space-between; padding: 9px 0; gap: 3px }
+.qtPairRow [data-pair] span { font-weight: 600 }
+#terminalPage .qtPairRow [data-pair] span:last-child { text-align: right; font-family: var(--mono) }
+#terminalPage .qtPairRow [data-pair] small { font-size: 10px; font-weight: 400 }
+.qtPairRow svg { width: clamp(40px,4.5vw,80px); height: 26px }
+.qtPairRow:hover { background: #182430 }
+.qtPairRow.qtActive { background: #112c2b; box-shadow: inset 2px 0 var(--mint) }
+#qtNotices { color: var(--muted); font-size: 11px; border-top: 1px solid var(--qt-border) }
+#qtNotices button { margin: 2px 6px 3px 0; color: var(--yellow) }
+.qtTrade, .qtDist {
+    display: grid;
+    grid-template-columns: repeat(3,minmax(0,1fr));
+    font: 12px/2 var(--mono);
+    text-align: right;
+    column-gap: 4px
+}
+.qtTrade>:first-child,.qtDist>:first-child { text-align: left }
+.qtTrade:first-child { color: var(--muted) }
+.qtTrade b,.qtDist b { font-weight: 500 }
+.qtDepth { background: linear-gradient(to left,var(--bh) var(--wx),transparent var(--wx)) }
+.qtSpread { text-align: center; color: #becde0; margin: 5px 0; font-size: 11px }
+#qtBook svg { width: 100%; height: auto; max-height: 90px; margin-top: 6px }
+.qtShare { background: var(--rose); border-radius: 4px; height: 5px; overflow: hidden; margin: 7px 0 9px }
+.qtDist { grid-template-columns: auto minmax(0,1fr) 52px; align-items: center; gap: 8px }
+.qtDist>div { display: flex; height: 8px; background: #1a2532 }
+.qtDist i, .qtShare i { height: 100%; background: var(--mint); display: block }
+.qtDist i+i { background: var(--rose) }
+@media(max-width:1180px) {
+    #qtTop { gap: 14px }
+    #qtMetrics { order: 4; flex-basis: 100%; justify-content: space-between }
+    .qtGrid,.qtGrid[data-layout=wide],.qtGrid[data-layout=flip] { grid-template-columns: repeat(2,minmax(0,1fr)); grid-template-areas: "center center" "left right" }
+    .qtGrid[data-layout=flip] { grid-template-areas: "center center" "right left" }
+    .qtGrid[data-layout=wide] .qtSide { grid-template-columns: minmax(0,1fr) }
+}
+@media(max-width:700px) {
+    #terminalPage { --gutter: 10px }
+    #qtTop { gap: 8px; padding: 12px }
+    #qtTop #qtPair { font-size: 16px }
+    #qtLast { margin-left: auto; text-align: right }
+    #qtMetrics { order: 3; flex-wrap: wrap; gap: 8px 14px }
+    #qtTop .qtActions { order: 4; width: 100% }
+    #qtTop .qtActions button { flex: 1 }
+    #qtMetrics>div:last-child,#qtMetrics>div:nth-last-child(2) { display: none }
+    #qtMetrics b { font-size: 12px }
+    .qtGrid,.qtGrid[data-layout=wide],.qtGrid[data-layout=flip] { grid-template-columns: minmax(0,1fr); grid-template-areas: "center" "left" "right" }
+    .qtGrid[data-layout=flip] { grid-template-areas: "center" "right" "left" }
+    #terminalPage .qtBar button:not(.qtLink) { padding: 4px 7px }
+    .qtBar { padding: 6px 10px }
+    .qtBar .qtRight { margin-left: 0 }
+    .qtLegend { min-height: 68px; padding: 8px 10px; gap: 3px 7px }
+    .qtLegend span { font-size: 10px }
+    .qtIndicators>span { margin: 0 3px }
+    .qtIndicators { row-gap: 3px }
+    #qtChart .qtBottom { padding: 4px 8px }
+    #qtChart .qtBottom small { font-size: 10px }
+    #qtChart #qtAlt { height: 114px }
+    #terminalPage #qtChart.qtZoom { inset: 3px }
+    .qtCanvas { height: 320px }
+    #terminalPage .qtPairRow svg { width: 84px }
+    .qtTrade,.qtDist { font-size: 13px }
+}

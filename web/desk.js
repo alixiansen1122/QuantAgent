@@ -11,6 +11,7 @@
     const isCurrent=id=>rev===id&&!page.hidden;
     const modelName=()=>config?.model||calculation;
     window.leaveDesk=()=>{
+        window.leaveWorkspace?.();
         ++rev;here="";
         page.hidden=true;
         page.replaceChildren();
@@ -25,7 +26,7 @@
         personal=here!=="home";
         $("market").hidden=$("labPage").hidden=document.querySelector(".columns").hidden=true;
         page.hidden=false;
-        for(const btn of document.querySelectorAll("nav button"))btn.classList.toggle("active",btn.id===(here==="risk"?"riskNav":"homeNav"));
+        for(const btn of document.querySelectorAll("nav button,.wsLinks button"))btn.classList.toggle("active",btn.id===(here==="risk"?"riskNav":"homeNav"));
         notice("");
         status();
         page.innerHTML=`<div class="deskTop"><h1>${sections[here]}</h1><div class="periods" id="deskTabs">${Object.entries(sections).map(([key,t])=>`<button data-go="${key}" class="${key===here?"active":""}">${key==="home"?"总览":t}</button>`).join("")}</div></div><div id="deskBody"></div>`;
@@ -39,7 +40,9 @@
     page.onclick=e=>{
         const dest=e.target.closest("[data-go]")?.dataset.go;
         if(!dest)return;
-        if(dest in sections){
+        if(dest==="flow")window.openFlow($("dQuestion")?.value);
+        else if(dest==="showcase")window.openShowcase();
+        else if(dest in sections){
             if(here==="home"&&["risk","debate"].includes(dest))labSym=symbol;
             openDesk(dest);
         }else if(dest==="market")view(false);
@@ -78,7 +81,7 @@
         ${block(ico("spark")+" 自主研究",`<p class="hint">描述想验证的策略。系统会筛选候选，用最后 30% 的数据验证，再检查交易成本和相关消息。</p>
         <textarea id="dQuestion" maxlength="480" aria-label="研究任务">${esc(researchText)}</textarea>
         <div class="row dExamples"><button class="link" id="dExample">换个研究示例</button><button id="dModel" data-go="settings">${esc(modelName())}</button></div>
-        <button id="dStart" class="accent">${ico("spark")} 开始研究</button><p class="hint" id="dStep" role="status">只做历史检验，不会启动模拟交易。</p>`,`<button class="link" data-go="discover">研究记录 →</button>`)}
+        <div class="wsLaunch"><button id="dStart" class="accent">${ico("spark")} 开始研究</button><button class="outline" data-go="flow">投研工作流 →</button></div><p class="hint" id="dStep" role="status">只做历史检验，不会启动模拟交易。</p>`,`<button class="link" data-go="discover">研究记录 →</button>`)}
         ${block("最新决策",`<div id="dRecent">正在加载…</div>`,`<button data-go="memory" class="link">全部记录 →</button>`)}
         ${block("研究工具",`<div class="dLinks">${chip("策略回测","line","test")}${chip("多空评审","layers","debate")}${chip("新闻关联","file","news")}${chip("风险中心","activity","risk")}${chip("投研团队","spark","team")}${chip("Agent 监控","gear","monitor")}</div>`)}
         </div>`;
@@ -276,6 +279,10 @@
         };
     }
 
+    window.openReviewedStrategy=data=>{
+        draftSpec={...data.spec};labSym=data.spec.symbol;labPeriod=data.spec.period;
+        openDesk("debate");renderDebate(data);
+    };
     function credentials(action="login"){
         const reg=action==="register";
         modal(reg?"注册研究账户":"登录研究账户",`<form id="dLogin">

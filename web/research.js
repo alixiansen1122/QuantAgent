@@ -219,7 +219,7 @@ function drawTask(task) {
  ${!busy&&task.status==="完成"?`<div class="stBottom"><span class="hint">研究结果仅供模拟复核。</span><button class="outline" data-discuss="${i}">多空评审</button>${r.eligible?`<button class="accent" data-promote="${i}">载入策略回测 ↗</button>`:""}</div>`:""}</section>`
     }).join("");
     $("activeStudy").innerHTML = `<section class="box"><div class="stTitle"><div><div class="small">${timeStr(task.started)} UTC+8 · ${num(Math.max(0,elapsed)/1000,1)} s</div><h2>${esc(title)}</h2></div><div class="flex"><b class="${finishedColor(task.status)}">${esc(task.status)}</b>
- ${busy?'<button class="outline" id="stopStudy">取消任务</button>':'<button id="exportStudy" class="outline">导出报告</button><button class="link" id="exportData">JSON</button>'}</div></div>
+ ${busy?'<button class="outline" id="stopStudy">取消任务</button>':(!evaluation?'<button id="exportPdf" class="accent">PDF 研报</button>':'')+'<button id="exportStudy" class="outline">导出报告</button><button class="link" id="exportData">JSON</button>'}</div></div>
  <div class="stExplain">${esc(task.message)}${evaluation?"":`<p>${regimeNames[spec.regime]} · 仓位 ${spec.size}% · 回撤上限 ${spec.maxDD}% · 单日亏损 ${spec.dayLoss}% · 单边手续费 ${spec.fee} bp · 滑点 ${spec.slip} bp</p>`}</div>
  <details class="expFold" ${busy?"open":""}><summary>执行过程 · ${task.steps.length} 步</summary><div class="traceSteps">${flow}</div></details></section>
  ${evaluation?drawEvaluation(task.evaluation):performanceMatrix(task.results)+rows}`;
@@ -235,6 +235,7 @@ function drawTask(task) {
         }
     };
     if ($("exportStudy")) {
+        if($("exportPdf"))$("exportPdf").onclick=()=>window.WS.report(task);
         $("exportData").onclick = () => download("QuantAgent-" + task.id.slice(0, 8) + ".json", JSON.stringify(task, null, 2), "application/json");
         $("exportStudy").onclick = () => download("QuantAgent-" + task.id.slice(0, 8) + ".md", studyMarkdown(task), "text/markdown")
     }

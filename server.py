@@ -25,6 +25,10 @@ from market import CSV_COLS, SafeError, account, fill_row, import_csv, load_mark
 
 WEB = Path(__file__).resolve().parent / "web"
 MIME = {
+    **{"/"+name: ("text/css" if name.endswith(".css") else "text/javascript")
+       for name in ("workspace.js","workspace.css","workflow.js","radar.js","radar.css","terminal.js","terminal.css",
+                    "margin.js","margin.css","quantlab.js","quantlab.css")},
+    "/case.json":"application/json",
     "/desk.js": "text/javascript",
     "/desk.css": "text/css",
     "/cloud.js": "text/javascript",
@@ -89,6 +93,15 @@ def handle_api(path, b):
 
 
 def _handle(path, b):
+    if path == "/api/quantlab":
+        import quantlab
+        return quantlab.handle(b)
+    if path == "/api/margin":
+        import margin
+        return margin.handle(b)
+    if path in ("/api/workspace","/api/calendar","/api/stocks","/api/benchmark","/api/mcp"):
+        import workspace
+        return workspace.handle(path,b)
     if path in ("/api/desk", "/api/risk", "/api/debate", "/api/memory", "/api/automate"):
         import desk
         return desk.handle(path, b)
@@ -235,7 +248,10 @@ class Handler(BaseHTTPRequestHandler):
         self.send_header("Referrer-Policy", "no-referrer")
         self.send_header(
             "Content-Security-Policy",
-            f"default-src 'self'; connect-src 'self' wss://fstream.binance.com{self.extra_connections}; style-src 'self' 'unsafe-inline'; img-src 'self' data:; object-src 'none'; base-uri 'none'; frame-ancestors 'none'; form-action 'none'",
+            "default-src 'self'; connect-src 'self' wss://fstream.binance.com https://fapi.binance.com "
+            "https://api.alternative.me https://web.ifzq.gtimg.cn https://api.blockcypher.com "
+            "https://blockchain.info https://hn.algolia.com https://dev.to "
+            f"{self.extra_connections}; style-src 'self' 'unsafe-inline'; img-src 'self' data:; object-src 'none'; base-uri 'none'; frame-ancestors 'none'; form-action 'none'",
         )
         self.end_headers()
         self.wfile.write(data)
@@ -277,7 +293,7 @@ class Handler(BaseHTTPRequestHandler):
             body = json.loads(self.rfile.read(n))
             if not isinstance(body, dict):
                 raise TypeError()
-            if self.headers.get("X-Quant-Stream")=="1" and self.path in ("/api/ask","/api/team","/api/debate","/api/risk"):
+            if self.headers.get("X-Quant-Stream")=="1" and self.path in ("/api/ask","/api/team","/api/debate","/api/risk","/api/benchmark"):
                 return self.stream_request(body)
             self.write(self.dispatch(self.path, body))
         except (BrokenPipeError, ConnectionAbortedError, ConnectionResetError):
@@ -336,6 +352,10 @@ if __name__ == "__main__":
     ).start()
     telemetry.init()
     arena.startup()
+    import margin
+    margin.startup()
+    import companion
+    companion.startup()
     import cloud_server
     threading.Thread(target=cloud_server.expire, daemon=True, name="profile-expiry").start()
     print("QuantAgent  " + url + "   Ctrl+C to stop", flush=True)

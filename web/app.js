@@ -174,8 +174,10 @@ function status() {
     else if (personal && !$("deskPage").hidden) state = "研究模式";
     else if (personal) state = account ? (account.source === "CSV" ? "已导入成交" : "只读快照") : "账户未连接";
     if (paperMode) state = paperData?.quote ? "模拟 · 实时盘口" : "模拟 · 暂停成交";
+    if (window.workspaceName) state=window.workspaceName;
     $("linkState").innerHTML = '<b class="dot"></b>' + state;
     $("linkState").classList.toggle("paused", personal ? $("labPage").hidden && $("deskPage").hidden && !account : bad || !auto);
+    if (window.workspaceName) $("linkState").classList.remove("paused");
     if (paperMode) $("linkState").classList.toggle("paused", !paperData?.quote);
     if (!personal && m) notice(bad ? "当前展示 " + timeStr(m.ts) + " 的历史行情。数据已过期或连接中断，请刷新。" : "")
 }

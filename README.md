@@ -1,10 +1,32 @@
 # QuantAgent · 量化研究与自动模拟交易
 
-[打开在线工作台](https://conscious-caribou-d3dzpr55e45210-1301361865.tcloudbaseapp.com/quantagent/) · [本机运行](#运行) · [自动化测试](https://github.com/alixiansen1122/QuantAgent/actions)
+[打开工作台](https://conscious-caribou-d3dzpr55e45210-1301361865.tcloudbaseapp.com/quantagent/) · [七步演示](https://conscious-caribou-d3dzpr55e45210-1301361865.tcloudbaseapp.com/quantagent/#showcase) · [中文研报样例](launch/QuantAgent.pdf) · [本机运行](#运行) · [自动化测试](https://github.com/alixiansen1122/QuantAgent/actions)
 
 QuantAgent 是一个用 Python 编写的量化研究工作台。行情来自币安 U 本位永续合约，虚拟账户使用公开盘口。本机版可读取真实账户，所有交易操作只作用于模拟账户。
 
-![QuantAgent 工作台，行情与模拟数据均为截图时的示例](desk-preview.png)
+## 从一次风险拦截看项目
+
+打开「项目演示」，点「自动回放」。沿着七个节点，可以核查一份 ETH 历史研究的原始工具结果、策略参数、留出期表现和多空分歧。该策略最终被拦截。演示重放的是已记录的千问 Flash 调用和程序计算结果，每次播放都无需登录、输入密钥或调用模型。
+
+![ETH 历史研究的工具取证和模型用量](case-preview.png)
+
+点「运行新研究」可对新样本重新计算。未配置模型时走规则流程。启用模型后，主模型辅助提取参数，评审阶段可单独选择另一模型。报价和计算指标来自工具。研究提案通过样本外验证及实时风控后，仍需用户明确授权才能启动自动模拟。可在研究结果页直接下载中文 PDF。
+
+| 入口 | 可以复核的内容 |
+| --- | --- |
+| 交易终端 | 六个合约、双周期联动、技术指标、深度与主动成交。点图后核对模拟委托和保护价。 |
+| 合约模拟 | 10,000 虚拟 USDT 独立账本，支持 1 至 20 倍逐仓或全仓，按盘口逐档计算成交。可以设置触发单、止盈止损和追踪止损，查看资金费和强平记录。保证金、撮合延迟与费率均采用演示口径。 |
+| 量化实验室 | 比较多因子、双均线、RSI 回归和梯度提升树。查看横截面 Rank IC、分组、衰减、归因和截断检验，保存版本后用相同行情复算。可选择定时、信号或权重偏离调仓。 |
+| 市场雷达 | 合约持仓量、资金费、强平推送、情绪样本、链上输出、宏观日历以及 A 股和美股日线回测。强平仅统计打开页面后收到的消息，链上输出可能包含找零，讨论情绪是词典抽样。 |
+| 工具与评测 | 查看 MCP 工具定义并试调，检查耗时与失败记录，在固定合成输入上比较模型。可配置研究偏好、请求次数上限和费用阈值。费用依据手填单价和接口返回用量估算，遗漏用量或并发调用会影响准确性。 |
+
+![交易终端，行情为截图时样本](terminal-preview.png)
+
+## 关闭页面后的模拟运行
+
+本机版持续运行 Python 服务并保持联网即可。云端版登录后，可在「工具与评测 → 后台运行」生成一次性配对码，再在下载好的项目目录中运行 **启动行情守护.cmd** 或 `python keepalive.py`。脚本只向固定的 QuantAgent 域名上报已订阅的公开行情，无需账户密码、模型密钥或交易所密钥。
+
+配对码两分钟内有效，连接最长八小时。电脑需要保持运行和联网。中断上报两分钟、退出账号、撤销授权或云服务重启后需重新配对。停止上报不会平仓。行情中断时可能错过模拟成交，恢复时须检查当前仓位。
 
 ## 快速体验
 
@@ -69,7 +91,7 @@ QuantAgent 是一个用 Python 编写的量化研究工作台。行情来自币�
 
 ## 运行
 
-使用 Python 3.11 或更高版本。应用只依赖 Python 标准库和浏览器，无需安装依赖。
+使用 Python 3.11 或更高版本和现代浏览器。默认使用标准库实现的 GBDT。选用 LightGBM 或 XGBoost 时，在运行服务的 Python 环境中安装对应的可选依赖，例如 `python -m pip install numpy scipy lightgbm xgboost`。训练在单线程子进程中完成，只向训练端传入训练段特征和收益，后续验证使用冻结的数值参数。缺少原生依赖时会提示更换引擎。
 
 Windows 可直接双击 **启动复盘.cmd**。也可在项目目录运行以下命令。
 
@@ -108,6 +130,13 @@ python server.py --open
 ```bash
 python collect_history.py ../outputs/public-snapshots
 python pack_cloudbase.py ../outputs/cloudbase ../outputs/public-snapshots
+```
+
+云端如需包含两个可选引擎，可在 Linux x86-64、Python 3.12 环境中按下列方式准备离线包。构建脚本核对四个 wheel 的 SHA-256 摘要，镜像构建时分别检查两个库能否导入。其他操作系统请为目标平台下载对应的 Linux wheel。
+
+```bash
+python -m pip download --only-binary=:all: --no-deps --require-hashes -r requirements-ml-linux.txt -d ../outputs/qa-wheels
+python pack_cloudbase.py ../outputs/cloudbase ../outputs/public-snapshots ../outputs/qa-wheels
 ```
 
 只向当前 CloudBase 环境中的 `quantagent` 服务发布打包脚本打印的目录。核对环境 ID 和已有服务，避免上传项目根目录。端口 8780，公网 HTTPS，最少 0 个、最多 1 个实例。多实例运行需要先实现共享会话存储。云端默认校验当前云托管域名的同源 POST 请求，绑定自定义域名时需同步更新允许的来源并测试。

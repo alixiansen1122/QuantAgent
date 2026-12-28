@@ -95,6 +95,16 @@ def dispatch(req, context):
 
 def run_tools(context, names):
     """Send initialization, discovery and calls over an isolated child's pipes."""
+    from contextlib import ExitStack
+    import telemetry
+    with ExitStack() as stack:
+        for name in set(names):
+            if name in DESCRIPTIONS:
+                stack.enter_context(telemetry.span(DESCRIPTIONS[name],"mcp/"+name))
+        return _run_batch(context,names)
+
+
+def _run_batch(context,names):
     messages = [
         (
             "initialize",

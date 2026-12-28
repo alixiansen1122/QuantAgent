@@ -1,0 +1,86 @@
+#rdTabs,.rdToolbar,.rdToolbar label,.rdRow,.rdWait,.rdStat,.rdStats,.rdBar {
+    display:flex;
+    align-items:center;
+    gap:12px;
+}
+#rdTabs {
+    gap:5px;
+    margin-bottom:17px;
+    padding-bottom:2px;
+    overflow-x:auto;
+    scrollbar-width:thin
+}
+#rdTabs button {
+    padding:8px 16px;
+    border-radius:8px;
+    border:1px solid transparent;
+    color:#aabbd0;
+    font-size:14px
+}
+#rdTabs button:hover { color:var(--fg); background:#16212d }
+#rdTabs [aria-pressed=true] { background:#12332e; color:var(--mint); border-color:#1d5247 }
+.rdGrid { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); column-gap:15px }
+#radarPage .rdBlock { min-width:0; overflow:hidden }
+.rdToolbar { flex-wrap:wrap; gap:12px 18px; margin:0 0 16px }
+.rdToolbar label { color:var(--muted); font-size:13px; gap:8px }
+.rdToolbar select,.rdToolbar input:not([type=checkbox]) {
+    padding:8px 11px;
+    border-radius:8px;
+    font-size:13px;
+    color:var(--fg);
+    border:1px solid #2f4153;
+    background:#0d141d;
+    max-width:100%
+}
+.rdToolbar input[type=number] { width:100px }
+.rdToolbar input[type=text] { width:145px }
+.rdToolbar .hint { margin-left:auto }
+.rdStat,.rdRow { justify-content:space-between; flex-wrap:wrap; gap:8px }
+.rdStat { margin-bottom:12px }
+.rdRow { font-size:13px; color:var(--muted); margin-top:10px }
+#radarPage small,.rdStat>span,.rdNote,.rdLink,.rdPill { font-size:12px; color:var(--muted) }
+.rdStat strong,.rdStats strong { display:block; margin:4px 0; font:600 26px/1.25 var(--mono) }
+.rdStats { gap:12px; justify-content:space-between; margin-bottom:16px; flex-wrap:wrap }
+.rdStats strong { font-size:21px }
+.rdNote { margin-top:14px; padding:10px 0 0; border-top:1px solid var(--edge); line-height:1.8 }
+.rdLink { color:var(--mint) }
+.rdPill { padding:3px 9px; border-radius:5px; background:#1c2a38; font-family:var(--mono) }
+#radarPage details { margin-top:12px; color:var(--muted); font-size:13px }
+#radarPage details[open]>summary { margin-bottom:12px }
+.rdLoading,.rdError { padding:28px 0; text-align:center; color:var(--muted); font-size:13px }
+.rdError { color:var(--yellow) }
+.rdWait { justify-content:center; text-align:left; padding:48px 10px; min-height:182px; line-height:1.9 }
+.rdWait svg { width:40px; height:40px; stroke:var(--mint) }
+.rdRatio,.rdGauge,.rdBar>div { height:7px; border-radius:8px; background:var(--rose); margin-top:15px }
+.rdRatio,.rdBar>div { overflow:hidden }
+.rdRatio i,.rdBar i { display:block; height:100%; background:var(--mint) }
+.rdGauge { background:linear-gradient(90deg,#f0677e,#efc975,#52e1b3); position:relative }
+.rdGauge i { position:absolute; top:-4px; width:4px; height:15px; background:white; transform:translateX(-50%); border-radius:3px }
+.rdBar { margin:22px 0; justify-content:space-between; gap:15px; font-size:13px }
+.rdBar>div { margin:0; flex:1; height:10px; background:#21303d }
+.rdBar b { min-width:25px; text-align:right }
+.rdBar span { min-width:96px; color:#c4d4e2 }
+#rdStocks { padding:18px 20px; margin-bottom:16px }
+#rdStocks .hint { margin-top:12px }
+#rdCal .dScroll { max-height:550px }
+#rdCal th { position:sticky; top:0; background:#15202e; z-index:1 }
+#rdCal td:nth-child(3),#rdCal th:nth-child(3) { text-align:left; white-space:normal; min-width:170px }
+@media(max-width:850px) {
+    .rdGrid { grid-template-columns:minmax(0,1fr) }
+    .rdToolbar .hint { margin-left:0 }
+    .rdWait { min-height:140px; padding:24px 0 }
+}
+@media(max-width:550px) {
+    #rdTabs button { padding:7px 9px; font-size:13px }
+    .rdToolbar { gap:10px; align-items:flex-end }
+    .rdToolbar label { flex-direction:column; align-items:start; gap:5px }
+    #rdCal .rdToolbar label:last-child { flex-direction:row; align-items:center }
+    #rdStocks { padding:14px }
+    #rdStocks .rdToolbar label { width:calc(50% - 6px) }
+    #rdStocks .rdToolbar select,#rdStocks .rdToolbar input,#rdRun { width:100% }
+    .rdStat strong { font-size:22px }
+    .rdStats { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)) }
+    .rdStats strong { font-size:17px }
+    .rdRow { font-size:12px }
+    .rdBlock .wsPad { padding:12px 14px }
+}

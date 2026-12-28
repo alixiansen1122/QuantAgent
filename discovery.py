@@ -173,9 +173,10 @@ def stage(key, title, tool, fn, *args, retry=False):
                 check_cancel(key)
                 row["state"] = "重试成功" if attempt else "完成"
                 return result
-            except (SafeError, TimeoutError, OSError):
+            except (SafeError, TimeoutError, OSError) as exc:
                 if not retry or attempt:
                     raise
+                row["retryCause"] = str(exc)[:100] if isinstance(exc,SafeError) else "行情读取超时"
                 row["state"] = "重试中"
                 update(key)
                 time.sleep(0.3)
@@ -381,16 +382,21 @@ def experiment(key, params):
         check_cancel(key)
         p = dict(params["spec"], symbol=sym)
         try:
-            rows = stage(
-                key,
-                sym + " · 读取连续已收盘行情",
-                "klines",
-                research.bars,
-                sym,
-                p["period"],
-                p["count"],
-                retry=True,
-            )
+            try:
+                rows = stage(key,sym + " · 读取连续已收盘行情","klines",
+                             research.bars,sym,p["period"],p["count"],retry=True)
+            except SafeError as exc:
+                # Never change the requested window silently. Only the opt-in
+                # workflow permits a single retry with a shorter history.
+                if not params.get("repair") or not re.search("样本|历史行情|缺口",str(exc)):
+                    raise
+                hint = re.search(r"仅有\s*(\d+)\s*根",str(exc))
+                count=min(p["count"]-1, int(hint[1]) if hint else p["count"]//2)
+                if count<max(120,(p["slow"]+16)*10//7+1):
+                    raise
+                rows=stage(key,f"{sym} · 样本不足，从 {p['count']} 缩至 {count} 根重试",
+                           "repair",research.bars,sym,p["period"],count)
+                p=dict(p,count=count)
             split = int(0.7 * len(rows))
             regime = stage(
                 key, sym + " · 识别行情状态", "efficiency", engine.regimes, rows
@@ -521,6 +527,8 @@ def start(body):
         raise SafeError("未知任务类型。")
     cfg = body.get("config") if kind == "eval" and body.get("compare") is True else None
     params = check_plan(body["plan"]) if kind == "experiment" else None
+    if params and body.get("repair") is True:
+        params["repair"]=True
     key = uuid.uuid4().hex
     with LOCK:
         if len(ACTIVE) >= 2:
