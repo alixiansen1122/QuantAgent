@@ -65,6 +65,9 @@ def configure_session():
 def send(config, messages, tools=None, *, system=SYSTEM):
     import workspace
     with telemetry.span("模型调用", "LLM") as event, workspace.meter(config,event):
+        if config.get("format")=="shared":
+            import shared_ai
+            config = shared_ai.model_for_call(messages,tools,system)
         return _request(config, messages, tools, system, event)
 
 

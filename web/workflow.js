@@ -13,7 +13,17 @@
         ["自动模拟要先通过程序检查，再由用户确认。任何一项未通过，都可以展开证据寻找原因。","拦截"]
     ];
     let secondary=null,last=null,playing=null;
-    const model=()=>config?.model||"规则计算";
+    const model=()=>config?.format==="shared"?modelLabel():config?.model||"规则计算";
+    window.refreshModelPanel=next=>{
+        if(!next)secondary=null;
+        const tab=document.querySelector("#toolsPage .wsTabs .active")?.dataset.tooltab;
+        if(["prefs","bench"].includes(tab))openTools(tab);
+    };
+    function quotaText(d){
+        if(config?.format!=="shared")return "";
+        return Number.isInteger(d.sharedRemaining)?
+          " 共享额度今日还可用 "+Math.min(d.sharedRemaining,Math.max(0,d.prefs.maxCalls-d.calls))+" 次。":" 共享额度由全站与个人上限共同限制。";
+    }
     const reviewModel=()=>secondary?.model||model();
     const delay=ms=>new Promise(r=>setTimeout(r,ms));
     const onePair=(id,val)=>`<select class="qaSelect" id="${id}" aria-label="合约">${coinSet().map(c=>`<option value="${c}" ${val===c?"selected":""}>${c}</option>`).join("")}</select>`;
@@ -73,11 +83,11 @@
         async function refresh(){
             const value=$("wfPair").value;
             try{
-                const d=await post("workspace",{symbol:value});
+                const d=await post("workspace",{symbol:value,sharedUsage:config?.format==="shared"});
                 if(!alive()||value!==$("wfPair").value)return;
                 const a=d.memory;
                 $("wfMemory").textContent=`未指定合约时使用 ${value}。该合约最近 ${a.n} 项记录，${a.blocked} 项未通过或亏损。默认仓位 ${a.size}%${a.adapted?"（按记忆调低）":""}，文本中的明确数值优先。`;
-                $("wfCost").textContent=`规划 · ${model()}　评审 · ${reviewModel()}　最多 ${Number(!!config)+(config||secondary?3:0)} 次模型请求。已用 ${d.calls}/${d.prefs.maxCalls} 次。`;
+                $("wfCost").textContent=`规划 · ${model()}　评审 · ${reviewModel()}　最多 ${Number(!!config)+(config||secondary?3:0)} 次模型请求。个人预算已用 ${d.calls}/${d.prefs.maxCalls} 次。${quotaText(d)}`;
             }catch(e){if(alive())$("wfMemory").textContent=e.message}
         }
         refresh();
@@ -227,7 +237,7 @@
         try{
             if(tab==="docs")return docs(root);
             if(tab==="runner")return await runner(root,alive);
-            const d=await post("workspace",{symbol});
+            const d=await post("workspace",{symbol,sharedUsage:config?.format==="shared"});
             if(!alive())return;
             if(tab==="prefs")return prefsPanel(root,d,alive);
             if(tab==="bench")return benchmarks(root,d,alive);
@@ -265,9 +275,9 @@
     };
     function usage(d){
         const names=Object.entries(d.models);
-        return panel("当日模型用量",metrics([["请求 / 上限",`${d.calls} / ${d.prefs.maxCalls}`],["输入 Token",num(d.inputs,0)],["输出 Token",num(d.outputs,0)],["估算费用",d.reported&&(d.prefs.inRate||d.prefs.outRate)?num(d.cost,6):"—"]])+
+        return panel("当日模型用量",metrics([["请求 / 个人上限",`${d.calls} / ${d.prefs.maxCalls}`],["输入 Token",num(d.inputs,0)],["输出 Token",num(d.outputs,0)],["估算费用",d.reported&&(d.prefs.inRate||d.prefs.outRate)?num(d.cost,6):"—"]])+
           (names.length?table(["模型","请求","成功","平均耗时","有用量记录","估算费用"],names.map(([n,r])=>[esc(n),r.calls,r.ok,Math.round(r.duration/r.calls)+" ms",r.reported,r.reported&&(d.prefs.inRate||d.prefs.outRate)?num(r.cost,6):"—"])):"")+
-          `<p class="hint">${esc(d.day)} UTC+8 · ${d.reported}/${d.calls} 次返回用量。单价由用户配置，未报告部分不计入估算，实际费用以服务提供方为准。</p>`);
+          `<p class="hint">${esc(d.day)} UTC+8 · ${d.reported}/${d.calls} 次返回用量。${quotaText(d)}单价由用户配置，未报告部分不计入估算，实际费用以服务提供方为准。</p>`);
     }
     function prefsPanel(root,d,alive){
         const names={size:"默认仓位 %",stop:"止损 %",take:"止盈 %",maxDD:"最大回撤 %",dayLoss:"日亏 %",maxCalls:"每日请求上限",inRate:"每百万输入单价",outRate:"每百万输出单价",maxCost:"每日估算费用阈值"};

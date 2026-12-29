@@ -82,7 +82,35 @@ let symbol = "BTCUSDT",
     dialogSeq = 0;
 let paperMode = false,
     paperData = null,
-    envKey = false;
+    envKey = false,
+    sharedAI = null;
+function modelLabel(){
+    return config?.format==="shared"?"云端千问 Flash":config?.model||calculation;
+}
+function preferRules(){
+    try{return localStorage.getItem("qa-model-mode")==="rules"}catch{return false}
+}
+function setPrimary(next,remember=false){
+    config=next;
+    if(remember&&cloudDemo){
+        try{
+            if(next?.format==="shared")localStorage.removeItem("qa-model-mode");
+            else localStorage.setItem("qa-model-mode","rules");
+        }catch{}
+    }
+    if($("dModel"))$("dModel").textContent=modelLabel();
+    const shared=next?.format==="shared";
+    const label=$("cloudAI");
+    if(label){
+        label.hidden=!sharedAI;
+        label.classList.toggle("enabled",shared);
+        label.textContent=shared?"云端千问 Flash · 免填密钥":next?"自选模型 · 设置":"规则计算 · 启用云端 AI";
+        label.title=shared?"提问和模拟分析摘要由阿里云百炼处理，点此管理额度和隐私":"选择模型或查看额度";
+    }
+    renderChat();
+    if($("wfPair"))$("wfPair").onchange?.();
+    if(remember)window.refreshModelPanel?.(next);
+}
 const activeSlot = () => paperMode ? 2 : +personal;
 let histories = [
         [],
@@ -488,8 +516,8 @@ function renderChat(scroll = true) {
     $("chat").innerHTML = data.length ? data.join("") : welcome();
     if (openEvidence && $("chat").querySelector("details")) $("chat").querySelector("details").open = true;
     const useLLM = config && (!personal || paperMode || config.share);
-    $("modelBadge").textContent = useLLM ? config.model : calculation;
-    $("chatHint").textContent = useLLM ? "模型已配置 · MCP 工具" : calculation + " · MCP 工具";
+    $("modelBadge").textContent = useLLM ? modelLabel() : calculation;
+    $("chatHint").textContent = useLLM ? (config.format==="shared"?"千问处理问题和工具结果":"模型已配置 · MCP 工具") : calculation + " · MCP 工具";
     $("question").placeholder = paperMode ? "例：模拟开多 ETH 100 USDT，确认后执行" : personal ? "提问我的成交、费用和盈亏…" : "提问价格、回撤或成交方向…";
     const hints = paperMode ? ["复盘模拟账户", "操作建议", "模拟指令示例"] : personal ? ["我亏损最多的是哪笔？", "手续费影响多大？"] : ["分析当前走势", "最大回撤是多少？", "买卖谁更活跃？"];
     $("suggest").innerHTML = hints.map(t => '<button>' + t + '</button>').join("");
@@ -595,7 +623,8 @@ $("modal").onclose = () => {
     $("dialogContent").replaceChildren()
 };
 
-function openModel() {
+async function openModel() {
+    if(cloudDemo&&!sharedAI)await modelReady;
     modal("模型设置", '<p class="hint">智谱 GLM-4.7-Flash 已预设，免费模型也需 API Key。<a class="pos" href="https://bigmodel.cn/usercenter/proj-mgmt/apikeys" target="_blank" rel="noreferrer">获取智谱密钥</a></p>' +
         '<label>接口协议<select id="format"><option value="zhipu">智谱 GLM-4.7-Flash（免费）</option><option value="openai">OpenAI 兼容 / Chat Completions</option><option value="anthropic">Anthropic / Messages</option><option value="ollama">Ollama / 本机</option></select></label>' +
         '<label>API Base URL<input id="url" type="url" placeholder="https://…/v1" autocomplete="off"></label>' +
@@ -612,6 +641,10 @@ function openModel() {
     };
     if (cloudDemo) {
         $("format").querySelector('[value="ollama"]').remove();
+        if (sharedAI) {
+            $("format").prepend(new Option("云端千问 Flash（无需密钥）","shared"));
+            defaults.shared=defaults.openai;
+        }
         if (config?.format === "presenter") {
             $("format").add(new Option("千问 Flash · 个人演示", "presenter"));
             defaults.presenter = defaults.openai;
@@ -619,7 +652,24 @@ function openModel() {
         $("disable").textContent = "使用规则计算";
         $("dialogContent").querySelector("p.hint").textContent = "可选。模型密钥会经本站云服务转发至所选官方接口，刷新后从页面清除。请使用独立的限额体验密钥。支持智谱、百炼北京、OpenAI、DeepSeek 和 Anthropic。";
     }
-    $("format").value = config?.format || (cloudDemo ? "openai" : "zhipu");
+    const normalHint=$("dialogContent").querySelector("p.hint");
+    const originalHint=normalHint.textContent;
+    if(sharedAI){
+        normalHint.insertAdjacentHTML("afterend", '<p id="quotaHint" class="hint" hidden></p>');
+        const stamp=dialogSeq;
+        const quota=()=>post("workspace",{symbol,sharedUsage:true}).then(d=>{
+            if(stamp!==dialogSeq||!$("quotaHint"))return;
+            const own=Math.max(0,d.prefs.maxCalls-d.calls);
+            $("quotaHint").textContent=Number.isInteger(d.sharedRemaining)?
+              "今天共享 AI 还可请求 "+Math.min(own,d.sharedRemaining)+" 次，单次投研最多使用 4 次。北京时间零点重置。":
+              "暂时无法读取共享额度。";
+        }).catch(()=>{
+            if(stamp===dialogSeq&&$("quotaHint"))$("quotaHint").textContent="暂时无法读取共享额度。";
+        });
+        $("quotaHint").refresh=quota;
+        quota();
+    }
+    $("format").value = config?.format || (sharedAI ? "shared" : cloudDemo ? "openai" : "zhipu");
     $("url").value = config?.url || defaults[$("format").value];
     $("model").value = config?.model || (cloudDemo ? "qwen-flash" : "");
     $("modelKey").value = config?.key || "";
@@ -628,15 +678,25 @@ function openModel() {
     function preset() {
         const z = $("format").value === "zhipu";
         const presenter = $("format").value === "presenter";
-        $("url").readOnly = $("model").readOnly = z || presenter;
-        $("modelKey").parentElement.hidden = presenter;
+        const shared=$("format").value==="shared";
+        normalHint.textContent=originalHint;
+        if($("quotaHint"))$("quotaHint").hidden=!shared;
+        $("url").readOnly = $("model").readOnly = z || presenter || shared;
+        $("url").parentElement.hidden = $("model").parentElement.hidden = shared;
+        $("modelKey").parentElement.hidden = presenter||shared;
+        $("test").textContent=shared?"测试 1 次":"测试连接";
+        $("apply").textContent=shared?"使用云端 AI":"应用模型";
+        if(shared){
+            $("model").value=sharedAI.model;
+            normalHint.textContent="本站提供千问 Flash，访客和登录账号都能直接使用。提问、研究任务及相关行情或模拟摘要会发送给阿里云百炼，请勿输入敏感信息。每个"+(ownerSession?"账号":"访客会话")+"每日最多 "+sharedAI.limit+" 次，每分钟最多 "+sharedAI.minute+" 次，另受全站额度限制。";
+        }
         if (presenter) {
             $("model").value = "qwen-flash";
             $("dialogContent").querySelector("p.hint").textContent = "已连接个人千问会话，使用你的百炼额度。退出将解除当前会话绑定，其他访客无法使用。";
         }
         if (config?.format === "presenter") {
             $("disable").textContent = "退出个人演示";
-            if (!presenter) $("dialogContent").querySelector("p.hint").textContent = "更换模型将断开当前个人千问会话。新密钥会经云端转发到所选官方接口。";
+            if (!presenter&&!shared) $("dialogContent").querySelector("p.hint").textContent = "更换模型将断开当前个人千问会话。新密钥会经云端转发到所选官方接口。";
         }
         if (z) {
             $("url").value = defaults.zhipu;
@@ -658,6 +718,7 @@ function openModel() {
     };
 
     function read() {
+        if ($("format").value==="shared" && sharedAI) return {format:"shared",model:sharedAI.model,share:$("share").checked};
         return {
             format: $("format").value,
             url: $("url").value.trim(),
@@ -678,9 +739,8 @@ function openModel() {
     }
     $("disable").onclick = async () => {
         if (!await disconnectPresenter()) return;
-        config = null;
         $("modal").close();
-        renderChat();
+        setPrimary(null,true);
         toast("已切换到" + calculation)
     };
     $("test").onclick = async () => {
@@ -694,26 +754,31 @@ function openModel() {
         } catch (e) {
             if (id === dialogSeq) $("errorText").textContent = e.message
         } finally {
-            btn.disabled = false
+            if(id===dialogSeq){btn.disabled=false;$("quotaHint")?.refresh?.()}
         }
     };
     $("apply").onclick = async () => {
         let opt = read();
         if (opt.format === "presenter") {
-            config.share = opt.share;
             $("modal").close();
-            renderChat();
+            setPrimary({...config,share:opt.share},true);
+            return
+        }
+        if (opt.format==="shared" && sharedAI){
+            if(!await disconnectPresenter())return;
+            $("modal").close();
+            setPrimary(opt,true);
+            toast("已启用云端千问 Flash");
             return
         }
         if (!opt.model || !opt.url || (!opt.key && !(opt.format === "zhipu" && envKey) && !/^http:\/\/(localhost|127\.0\.0\.1)(:|\/)/.test(opt.url))) return $("errorText").textContent = "请填写服务地址、模型 ID 和对应的模型密钥。";
         if (!await disconnectPresenter()) return;
-        config = opt;
         $("modal").close();
-        renderChat();
+        setPrimary(opt,true);
         toast("模型配置已应用，刷新页面将清除密钥")
     }
 }
-$("settings").onclick = $("modelBadge").onclick = openModel;
+$("settings").onclick = $("modelBadge").onclick = $("cloudAI").onclick = openModel;
 
 function openConnect() {
     if (cloudDemo) return openImport();
@@ -875,11 +940,15 @@ document.querySelector(".brand").onclick = e => {
     view(false)
 };
 switchChart();
-post("config", claim ? {ticket:claim} : {}).then(r => {
+const modelReady=post("config", claim ? {ticket:claim} : {}).then(r => {
+    sharedAI=cloudDemo&&r.shared?.model==="qwen-flash"?r.shared:null;
     if (r.presenter && !config) {
-        config = {format:"presenter", model:"qwen-flash", share:false};
-        renderChat();
+        setPrimary({format:"presenter",model:"qwen-flash",share:false});
         toast("个人演示已连接千问 Flash · 使用个人额度");
+        return
+    }
+    if(sharedAI){
+        setPrimary(config||(preferRules()?null:{format:"shared",model:sharedAI.model,share:false}));
         return
     }
     envKey = r.zhipu;
@@ -894,4 +963,5 @@ post("config", claim ? {ticket:claim} : {}).then(r => {
     }
 }).catch(e => {
     if (claim) toast("千问未连接 · " + e.message);
+    else if (cloudDemo) toast("未读取到云端模型设置，当前使用规则计算。");
 }).finally(() => { claim = "" });

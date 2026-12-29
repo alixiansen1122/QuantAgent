@@ -9,7 +9,7 @@
     const block=(heading,body,extra="")=>`<section class="box dBox"><div class="bar"><h2>${heading}</h2>${extra}</div><div class="dPad">${body}</div></section>`;
     let rev=0,here="",profile={},weights={BTC:50,ETH:30,SOL:20},cachedRisk=null,updating=false;
     const isCurrent=id=>rev===id&&!page.hidden;
-    const modelName=()=>config?.model||calculation;
+    const modelName=()=>modelLabel();
     window.leaveDesk=()=>{
         window.leaveWorkspace?.();
         ++rev;here="";

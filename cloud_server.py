@@ -19,6 +19,7 @@ import market
 import paper
 import profiles
 import server
+import shared_ai
 import telemetry
 from market import SafeError
 
@@ -27,11 +28,7 @@ CAPACITY = 16
 LOCK = threading.Lock()
 SESSIONS = {}
 TICKETS = {}
-QWEN = {
-    "format": "openai",
-    "model": "qwen-flash",
-    "url": "https://dashscope.aliyuncs.com/compatible-mode/v1",
-}
+QWEN = shared_ai.QWEN
 PUBLIC = {"/api/config"}
 PRIVATE = {
     "/api/margin","/api/quantlab","/api/workspace","/api/calendar","/api/stocks","/api/benchmark","/api/mcp",
@@ -73,6 +70,11 @@ def attach_model(visitor, path, body):
                     "/api/plan", "/api/draft", "/api/study", "/api/benchmark"}:
         return body
     config = body if path == "/api/model" else body.get("config")
+    if isinstance(config,dict) and config.get("format")=="shared":
+        if not shared_ai.KEY or not visitor.ai_channel:
+            raise SafeError("本站未启用共享 AI，请使用规则计算。")
+        fixed = dict(format="shared",model=QWEN["model"],share=config.get("share") is True)
+        return fixed if path=="/api/model" else dict(body,config=fixed)
     if not isinstance(config, dict) or config.get("format") != "presenter":
         return body
     if not visitor.presenter:
@@ -81,10 +83,11 @@ def attach_model(visitor, path, body):
     return fixed if path == "/api/model" else dict(body, config=fixed)
 
 
-def init_visitor(folder, local=False):
+def init_visitor(folder, local=False, ai_channel=None):
     """All mutable trading, background task and telemetry state is process-local."""
-    for name in ("QA_PROJECT","QA_PUBLIC","QA_GATE"):
+    for name in ("QA_PROJECT","QA_PUBLIC","QA_GATE","QA_SHARED_QWEN_KEY"):
         os.environ.pop(name,None)
+    shared_ai.CHANNEL = ai_channel
     agent.PUBLIC_DEMO = not local
     market.CACHE = Path(folder)
     market.DEMO_FEED = None if local else cloud_feed
@@ -121,7 +124,7 @@ def run_visitor(path, body, pipe=None):
 
 
 class Visitor:
-    def __init__(self, profile=None, local=False):
+    def __init__(self, profile=None, local=False, token=""):
         self.profile = profile
         self.companion = companion.Grant() if profile and not local else None
         self.presenter = None
@@ -130,9 +133,12 @@ class Visitor:
         self.folder = tempfile.TemporaryDirectory(prefix="qa-")
         if profile:
             profile.restore(Path(self.folder.name))
+        self.ai_channel = None
+        if not local and shared_ai.KEY:
+            self.ai_channel = shared_ai.channel_for(shared_ai.caller(token,profile))
         self.worker = ProcessPoolExecutor(
             1, mp_context=multiprocessing.get_context("spawn"),
-            initializer=init_visitor, initargs=(self.folder.name,local),
+            initializer=init_visitor, initargs=(self.folder.name,local,self.ai_channel),
         )
 
     def run(self,path,body):
@@ -155,6 +161,8 @@ class Visitor:
         if self.companion:
             self.companion.clear()
         self.worker.shutdown(wait=True, cancel_futures=True)
+        if self.ai_channel:
+            self.ai_channel.close()
         self.folder.cleanup()
 
 
@@ -280,11 +288,12 @@ def route(path, body, token, local=False, signed=False):
     if path not in PRIVATE and path not in PUBLIC and not (local and path in ("/api/connect","/api/depth")):
         raise SafeError("公开演示未开放此功能，请在本机版使用。")
     if path in PUBLIC and not body.get("ticket") and not body.get("disconnect"):
+        available = {} if local else shared_ai.info()
         with LOCK:
             current = SESSIONS.get(token)
             if current and current.presenter and time.monotonic() - current.last < IDLE:
-                return {"zhipu": False, "presenter": True}
-        return server.handle_api(path, body)
+                available["presenter"] = True
+        return {**server.handle_api(path,body),**available}
     if not re.fullmatch("[a-f0-9]{32}", token):
         raise SafeError("请刷新页面以创建独立演示会话。")
     with LOCK:
@@ -295,7 +304,7 @@ def route(path, body, token, local=False, signed=False):
             if body.get("disconnect"):
                 if token in SESSIONS:
                     SESSIONS[token].presenter = None
-                return {"zhipu": False}
+                return {"zhipu": False, **shared_ai.info()}
             prune_tickets()
             code = body.get("ticket")
             if not isinstance(code, str) or code not in TICKETS:
@@ -303,12 +312,12 @@ def route(path, body, token, local=False, signed=False):
         if token not in SESSIONS:
             if len(SESSIONS) >= CAPACITY:
                 raise SafeError("当前体验人数已满，请稍后再试。")
-            SESSIONS[token] = Visitor(local=local)
+            SESSIONS[token] = Visitor(local=local, token=token)
         visitor = SESSIONS[token]
         if path == "/api/config":
             visitor.presenter = TICKETS.pop(code)[1]
             visitor.last = time.monotonic()
-            return {"zhipu": False, "presenter": True}
+            return {"zhipu": False, "presenter": True, **shared_ai.info()}
         if time.monotonic() - visitor.last >= IDLE:
             visitor.presenter = None
         body = attach_model(visitor, path, body)
@@ -322,6 +331,11 @@ def route(path, body, token, local=False, signed=False):
             raise SafeError("其他组合实验正在训练，请稍后重试。")
         try:
             result = visitor.run(path,body)
+            if path=="/api/workspace" and body.get("sharedUsage") is True and visitor.ai_channel:
+                try:
+                    result["sharedRemaining"] = shared_ai.BUDGET.remaining(shared_ai.caller(token,visitor.profile))
+                except (SafeError,ValueError,TypeError,KeyError):
+                    result["sharedRemaining"] = None
         finally:
             if training:
                 TRAINING.release()
@@ -385,6 +399,7 @@ class CloudHandler(server.Handler):
 
 if __name__ == "__main__":
     agent.PUBLIC_DEMO = True
+    shared_ai.configure()
     threading.Thread(target=expire, daemon=True).start()
     port = int(os.getenv("PORT", "8780"))
     with server.LocalServer(("0.0.0.0", port), CloudHandler) as service:
