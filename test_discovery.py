@@ -13,6 +13,7 @@ import designer
 import discovery
 import engine
 import telemetry as log
+import workspace
 from market import SafeError
 from test_strategy import CFG, sample
 
@@ -37,6 +38,22 @@ class ResearchCases(unittest.TestCase):
                 return discovery.get(item)
             time.sleep(0.015)
         self.fail("study did not terminate")
+
+    def test_only_new_valid_experiments_consume_report_quota(self):
+        d = workspace.read()
+        d["reports"] = 999
+        workspace.write(d)
+        with self.assertRaises(SafeError):
+            discovery.start({"plan": dict(self.params, symbols=[])})
+        with patch("research.bars", return_value=sample()):
+            out = self.finish(discovery.start({"plan": self.params}))
+        self.assertEqual(out["status"], "完成")
+        self.assertEqual(discovery.get(out)["id"], out["id"])
+        with self.assertRaisesRegex(SafeError, "研报任务已达 1000"):
+            discovery.start({"plan": self.params})
+        self.finish(discovery.start({"kind":"eval"}))
+        usage = workspace.read()
+        self.assertEqual((usage["reports"], usage["calls"]), (1000, 0))
 
     def test_intent_examples(self):
         result = self.finish(discovery.start({"kind": "eval"}))

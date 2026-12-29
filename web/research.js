@@ -32,13 +32,24 @@ const isBusy = s => ["运行中", "排队中", "正在取消"].includes(s);
 const finishedColor = s => s === "完成" || s === "重试成功" ? "pos" : s === "失败" ? "neg" : "warn";
 const coinSet = () => Array.from($("symbol").options).map(o => o.value);
 
+async function refreshReportQuota() {
+    const hint = $("studyQuota");
+    if (!hint) return;
+    try {
+        const usage = await post("workspace", {symbol: labSym});
+        hint.textContent = reportQuotaText(usage);
+    } catch {
+        hint.textContent = "暂时无法读取研报额度。";
+    }
+}
+
 function mountResearch(mode) {
     $("labOptions").innerHTML = mode === "discover" ? `<section class="box proposal">
  <div class="row"><h2>${ico("spark")} 自主研究</h2><span class="simTag">${config?"模型辅助规划":"本地规则规划"}</span></div>
  <div class="composeResearch"><textarea id="researchText" rows="2" maxlength="500" aria-label="研究目标">${esc(researchText)}</textarea>
  <button class="accent" id="planStudy">预览研究计划 ↗</button></div>
  <div class="row presetRow"><div class="flex"><span class="hint">试试</span><button class="link" id="rangeIdea">震荡行情</button><button class="link" id="switchIdea">动态切换</button><button class="link" id="scanIdea">扫描六个合约</button></div>
- <span class="hint">${config?"预览会将研究文字和参数发送给所选模型。":"先筛选，再验证。仅生成报告。"}</span></div><div id="planArea"></div></section>` :
+ <span class="hint"><span id="studyQuota"></span>${config?"预览会将研究文字和参数发送给所选模型。":"先筛选，再验证。仅生成报告。"}</span></div><div id="planArea"></div></section>` :
         `<section class="box proposal"><div class="row"><div><h2>${ico("activity")} Agent 监控</h2><p class="hint">最近 250 条运行记录 · 每 2 秒刷新 · 无请求正文或密钥</p></div>
  <div class="flex"><button class="outline" id="comparePrompts">提示词 A/B</button><button class="accent" id="runEval">运行本地评测</button></div></div>
  <div id="traceSummary" class="stOos"></div><details><summary>Token 费用估算</summary>
@@ -46,6 +57,7 @@ function mountResearch(mode) {
     $("results").innerHTML = `<div class="experimentLayout"><div class="experimentBody"><div id="activeStudy"></div>${mode==="monitor"?`<section class="box"><div class="bar"><h2>工具调用轨迹</h2><select class="qaSelect" id="traceFilter"><option value="">全部状态</option><option>运行中</option><option>失败</option><option>降级</option><option>完成</option></select></div><div id="traceLog"></div></section>`:""}</div>
  <div class="box historyView"><div class="bar"><h2>${mode==="monitor"?"评测记录":"实验记录"}</h2><span class="small">${cloudDemo?"当前会话":"本机"}</span></div><div id="runHistory"></div></div></div>`;
     if (mode === "discover") {
+        refreshReportQuota();
         const text = $("researchText");
         const change = () => {
             researchText = text.value;
@@ -145,7 +157,8 @@ async function startStudy(body) {
     } catch (e) {
         toast(e.message)
     } finally {
-        if (btn) btn.disabled = false
+        if (btn) btn.disabled = false;
+        if (page === labSeq && body.kind === "experiment") refreshReportQuota()
     }
 }
 

@@ -87,7 +87,7 @@
                 if(!alive()||value!==$("wfPair").value)return;
                 const a=d.memory;
                 $("wfMemory").textContent=`未指定合约时使用 ${value}。该合约最近 ${a.n} 项记录，${a.blocked} 项未通过或亏损。默认仓位 ${a.size}%${a.adapted?"（按记忆调低）":""}，文本中的明确数值优先。`;
-                $("wfCost").textContent=`规划 · ${model()}　评审 · ${reviewModel()}　最多 ${Number(!!config)+(config||secondary?3:0)} 次模型请求。个人预算已用 ${d.calls}/${d.prefs.maxCalls} 次。${quotaText(d)}`;
+                $("wfCost").textContent=`规划 · ${model()}　评审 · ${reviewModel()}　最多 ${Number(!!config)+(config||secondary?3:0)} 次模型请求。个人预算已用 ${d.calls}/${d.prefs.maxCalls} 次。${quotaText(d)}${reportQuotaText(d)}`;
             }catch(e){if(alive())$("wfMemory").textContent=e.message}
         }
         refresh();
@@ -135,6 +135,7 @@
             begin("Intent · "+(previous?"沿用上次参数":model()),"读取同合约历史与偏好，解析研究目标。",{目标:text,默认合约:pair});
             let account=await post("workspace",{symbol:pair});
             check();
+            if(account.reports>=account.reportLimit)throw Error("今日研报任务已达上限，北京时间零点重置。仍可下载已有研报。");
             const {stop,take,maxDD,dayLoss}=account.prefs;
             const base=previous?.spec||{...baseSpec,size:account.memory.size,stop,take,maxDD,dayLoss};
             const plan=await post("plan",{text,spec:base,symbols:previous?.symbols||[pair],targeted,config:previous?null:primary});
@@ -308,7 +309,7 @@
         const names=Object.entries(d.models);
         return panel("当日模型用量",metrics([["请求 / 个人上限",`${d.calls} / ${d.prefs.maxCalls}`],["输入 Token",num(d.inputs,0)],["输出 Token",num(d.outputs,0)],["估算费用",d.reported&&(d.prefs.inRate||d.prefs.outRate)?num(d.cost,6):"—"]])+
           (names.length?table(["模型","请求","成功","平均耗时","有用量记录","估算费用"],names.map(([n,r])=>[esc(n),r.calls,r.ok,Math.round(r.duration/r.calls)+" ms",r.reported,r.reported&&(d.prefs.inRate||d.prefs.outRate)?num(r.cost,6):"—"])):"")+
-          `<p class="hint">${esc(d.day)} UTC+8 · ${d.reported}/${d.calls} 次返回用量。${quotaText(d)}单价由用户配置，未报告部分不计入估算，实际费用以服务提供方为准。</p>`);
+          `<p class="hint">${esc(d.day)} UTC+8 · ${d.reported}/${d.calls} 次返回用量。${quotaText(d)}${reportQuotaText(d)}新建任务时计次，重复下载不扣次数。单价由用户配置，未报告部分不计入估算，实际费用以服务提供方为准。</p>`);
     }
     function prefsPanel(root,d,alive){
         const names={size:"默认仓位 %",stop:"止损 %",take:"止盈 %",maxDD:"最大回撤 %",dayLoss:"日亏 %",maxCalls:"每日请求上限",inRate:"每百万输入单价",outRate:"每百万输出单价",maxCost:"每日估算费用阈值"};

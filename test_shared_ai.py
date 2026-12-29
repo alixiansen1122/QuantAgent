@@ -33,6 +33,24 @@ class SharedTests(unittest.TestCase):
         self.account = ai.caller("x", SimpleNamespace(uid="user"))
         self.budget = ai.BUDGET
 
+    def test_default_thousandth_request_and_site_cap(self):
+        for key in ("QA_AI_SITE_DAILY", "QA_AI_USER_DAILY"):
+            os.environ.pop(key)
+        with patch.object(ai.time, "time", return_value=16*3600-1) as clock:
+            budget = ai.Allowance()
+            self.assertEqual((budget.personal, budget.daily), (1000, 1000))
+            state = dict(day=0, total=999, counts={self.account:999}, recent=[])
+            profiles.store("new", ai.ROW, 0, json.dumps(state))
+            budget.reserve(self.account)
+            self.assertEqual(budget.remaining(self.guest), 0)
+            with self.assertRaisesRegex(SafeError, "今日共享"):
+                budget.reserve(self.guest)
+            budget.daily = 2000
+            with self.assertRaisesRegex(SafeError, "今日共享"):
+                budget.reserve(self.account)
+            clock.return_value += 1
+            self.assertEqual(budget.remaining(self.account), 1000)
+
     def test_public_config_only_contains_model_and_limits(self):
         key = "sk-"+"x"*36
         os.environ.update(QA_PROJECT="qa", QA_GATE="test", QA_PUBLIC="test", QA_SHARED_QWEN_KEY=key)

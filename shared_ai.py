@@ -39,8 +39,8 @@ class Allowance:
         self.lock = threading.Lock()
         self.cache = None
         self.checked = 0
-        self.daily = limit("QA_AI_SITE_DAILY", 240, 5000)
-        self.personal = limit("QA_AI_USER_DAILY", 24, 500)
+        self.daily = limit("QA_AI_SITE_DAILY", 1000, 5000)
+        self.personal = limit("QA_AI_USER_DAILY", 1000, 1000)
         self.burst = 10
         self.site_burst = 30
 

@@ -31,6 +31,34 @@ class WorkspaceTests(unittest.TestCase):
         stack.enter_context(patch.object(arena,"FILE",self.root/"strategies.json"))
         log.init(self.root/"research.sqlite3")
 
+    def test_daily_model_and_report_limits_and_legacy_settings(self):
+        d=workspace.read()
+        self.assertEqual(d["prefs"]["maxCalls"],1000)
+        d["prefs"]["maxCalls"]=40
+        del d["reports"]
+        d.update(calls=999, cost=2)
+        workspace.write(d)
+        usage=workspace.preferences({})
+        self.assertEqual((usage["prefs"]["maxCalls"], usage["cost"]), (1000, 2))
+        self.assertEqual((usage["reports"],usage["reportLimit"]), (0,1000))
+        with workspace.meter({"model":"offline"},{}):
+            pass
+        with self.assertRaisesRegex(SafeError,"模型调用次数上限"):
+            with workspace.meter({"model":"offline"},{}):
+                self.fail("expected quota gate")
+        workspace.reserve_report()
+        d=workspace.read()
+        self.assertEqual((d["calls"],d["reports"]),(1000,1))
+        d["day"]="2000-01-01"
+        workspace.write(d)
+        usage=workspace.preferences({})
+        self.assertEqual((usage["calls"], usage["reports"]), (0,0))
+        for limit in (0, 12, 40):
+            workspace.preferences(dict(prefs={"maxCalls":limit},action="save"))
+            self.assertEqual(workspace.read()["prefs"]["maxCalls"],limit)
+        with self.assertRaises(SafeError):
+            workspace.settings({"maxCalls":1001})
+
     def test_meter_reserves_before_dispatch(self):
         prefs=dict(maxCalls=1,inRate=4,outRate=8)
         workspace.preferences(dict(prefs=prefs,action="save"))

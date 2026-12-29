@@ -112,6 +112,9 @@ function setPrimary(next,remember=false){
     if($("wfPair"))$("wfPair").onchange?.();
     if(remember)window.refreshModelPanel?.(next);
 }
+function reportQuotaText(d) {
+    return Number.isInteger(d.reportLimit) ? `今日研报任务已用 ${d.reports}/${d.reportLimit} 次。` : "";
+}
 const activeSlot = () => paperMode ? 2 : +personal;
 let histories = [
         [],
@@ -661,9 +664,10 @@ async function openModel() {
         const quota=()=>post("workspace",{symbol,sharedUsage:true}).then(d=>{
             if(stamp!==dialogSeq||!$("quotaHint"))return;
             const own=Math.max(0,d.prefs.maxCalls-d.calls);
-            $("quotaHint").textContent=Number.isInteger(d.sharedRemaining)?
+            const ai=Number.isInteger(d.sharedRemaining)?
               "今天共享 AI 还可请求 "+Math.min(own,d.sharedRemaining)+" 次，单次投研最多使用 4 次。北京时间零点重置。":
               "暂时无法读取共享额度。";
+            $("quotaHint").textContent=ai+reportQuotaText(d)+"重复下载不扣次数。";
         }).catch(()=>{
             if(stamp===dialogSeq&&$("quotaHint"))$("quotaHint").textContent="暂时无法读取共享额度。";
         });

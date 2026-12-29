@@ -11,6 +11,7 @@ import designer
 import engine
 import research
 import telemetry as log
+import workspace
 from market import SYMBOLS, SafeError
 
 WORKERS = ThreadPoolExecutor(max_workers=2)
@@ -535,6 +536,8 @@ def start(body):
     with LOCK:
         if len(ACTIVE) >= 2:
             raise SafeError("已有两个任务在运行，请稍后重试。")
+        if kind == "experiment":
+            workspace.reserve_report()
         t = log.ms()
         item = {
             "id": key,

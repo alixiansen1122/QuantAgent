@@ -340,7 +340,8 @@ def route(path, body, token, local=False, signed=False):
             if training:
                 TRAINING.release()
         if visitor.profile:
-            change = path in ("/api/deploy","/api/automate","/api/debate","/api/confirm","/api/control","/api/benchmark") or (
+            change = (path=="/api/study" and result.get("kind")=="experiment") or (
+                path in ("/api/deploy","/api/automate","/api/debate","/api/confirm","/api/control","/api/benchmark")) or (
                 path=="/api/workspace" and body.get("action")=="save") or (
                 path=="/api/quantlab" and body.get("action") in ("save","forward","pause")) or (
                 path=="/api/margin" and (body.get("action","view")!="view" or result.get("changed"))) or (

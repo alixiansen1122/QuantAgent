@@ -16,8 +16,10 @@ import telemetry as log
 from market import SafeError
 
 LOCK = threading.RLock()
+MODEL_LIMIT = 1000
+REPORT_LIMIT = 1000
 DEFAULT = dict(size=30, stop=3, take=6, maxDD=10, dayLoss=4,
-               adapt=True, maxCalls=40, maxCost=0, inRate=0, outRate=0)
+               adapt=True, maxCalls=MODEL_LIMIT, maxCost=0, inRate=0, outRate=0)
 UTC8 = dt.timezone(dt.timedelta(hours=8))
 CALENDAR = "https://nfs.faireconomy.media/ff_calendar_thisweek.json"
 
@@ -25,9 +27,14 @@ CALENDAR = "https://nfs.faireconomy.media/ff_calendar_thisweek.json"
 def read():
     path = log.DB.parent / "workspace.json" if log.DB else None
     data = json.loads(path.read_text(encoding="utf8")) if path and path.exists() else {}
+    # Old workspaces persisted the default even if preferences were never edited.
+    # Only migrate the exact legacy defaults. Preserve customized budgets and spend.
+    if "reports" not in data and data.get("prefs") == dict(DEFAULT, maxCalls=40):
+        data["prefs"]["maxCalls"] = MODEL_LIMIT
     today = dt.datetime.now(UTC8).date().isoformat()
     if data.get("day") != today:
-        data.update(day=today, calls=0, reported=0, inputs=0, outputs=0, cost=0, models={})
+        data.update(day=today, calls=0, reports=0, reported=0, inputs=0, outputs=0, cost=0, models={})
+    data.setdefault("reports", 0)
     data.setdefault("prefs", DEFAULT.copy())
     data.setdefault("bench", [])
     return data
@@ -41,6 +48,16 @@ def write(data):
         tmp.replace(path)
 
 
+def reserve_report():
+    """Count a new experiment once, independent of model calls and downloads."""
+    with LOCK:
+        data = read()
+        if data["reports"] >= REPORT_LIMIT:
+            raise SafeError(f"今日研报任务已达 {REPORT_LIMIT} 次上限，北京时间零点重置。仍可下载已有研报。")
+        data["reports"] += 1
+        write(data)
+
+
 def settings(raw):
     if not isinstance(raw,dict) or set(raw) - DEFAULT.keys():
         raise SafeError("偏好字段异常。")
@@ -51,7 +68,7 @@ def settings(raw):
                 raise SafeError("请核对偏好开关。")
             continue
         minimum = 0 if key in ("maxCost","inRate","outRate","maxCalls") else 1
-        maximum = 100000 if key in ("maxCost","inRate","outRate") else 1000 if key=="maxCalls" else 100
+        maximum = 100000 if key in ("maxCost","inRate","outRate") else MODEL_LIMIT if key=="maxCalls" else 100
         if type(value) not in (int,float) or not minimum<=value<=maximum:
             raise SafeError("研究参数或预算越界。")
     if int(prefs["maxCalls"])!=prefs["maxCalls"]:
@@ -116,6 +133,7 @@ def preferences(body):
         if body.get("action")=="save":
             d["prefs"]=settings(body["prefs"])
             write(d)
+    d["reportLimit"] = REPORT_LIMIT
     sym=body.get("symbol","BTCUSDT")
     market.validate(sym,"1h")
     past=[x for x in desk.journal() if x["symbol"]==sym][:8]

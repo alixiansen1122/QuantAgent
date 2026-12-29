@@ -309,9 +309,10 @@
         case "quota":{
             const d=await post("workspace",{symbol:s,sharedUsage:config?.format==="shared"});
             const left=Math.max(0,d.prefs.maxCalls-d.calls);
-            row.show("模型与预算",config?.format==="shared"?Number.isInteger(d.sharedRemaining)?
-                `今天共享 AI 最多还可请求 ${Math.min(d.sharedRemaining,left)} 次。一次完整研究最多用 4 次，北京时间零点重置。`:"暂时无法读取共享额度。":
-                config?`个人请求上限内还可用 ${left} 次。`:"正在使用规则计算，不消耗模型额度。");
+            const ai=config?.format==="shared"?Number.isInteger(d.sharedRemaining)?
+                `今天共享 AI 最多还可请求 ${Math.min(d.sharedRemaining,left)} 次。一次完整研究最多用 4 次模型请求。`:"暂时无法读取共享额度。":
+                config?`个人请求上限内还可用 ${left} 次。`:"正在使用规则计算，不消耗模型额度。";
+            row.show("模型与预算",ai+"\n"+reportQuotaText(d)+"北京时间零点重置。");
             row.button("模型设置",openModel);return;
         }
         case "news":{
