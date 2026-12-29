@@ -186,6 +186,12 @@
     const groups=Object.keys(topics);
     const norm=s=>s.normalize("NFKC").toLowerCase().replace(/\s/g,"");
     const all=Object.entries(topics).flatMap(([group,rows])=>rows.map(([name,text])=>({group,name,text})));
+    window.findTerm=question=>{
+        const q=norm(question).replace(/什么是|什么叫|是什么意思|怎么理解|指的是什么|科普|一下|名词解释|请问|[？?。]/g,"");
+        if(!q)return null;
+        const match=all.filter(t=>norm(t.name).includes(q)||q.includes(norm(t.name))).sort((a,b)=>Math.abs(norm(a.name).length-q.length)-Math.abs(norm(b.name).length-q.length));
+        return match[0]||null;
+    };
     const dialog=document.createElement("dialog");
     dialog.id="learnDialog";
     dialog.setAttribute("aria-labelledby","learnTitle");

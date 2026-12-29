@@ -78,6 +78,8 @@ def plan(body):
     if not comparing:
         kind, excluded = designer.indicators(cleaned)
         if (
+            kind and body.get("targeted") is True and len(tags)==1
+        ) or (
             kind
             and re.search("只|仅|单独|限定", cleaned)
             and re.search(

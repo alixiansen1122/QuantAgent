@@ -11,7 +11,7 @@ from server import MIME
 
 ROOT = Path(__file__).resolve().parent
 MODULES = (
-    "agent analysis_tools arena cloud_feed cloud_server designer discovery engine market "
+    "agent assistant_api analysis_tools arena cloud_feed cloud_server designer discovery engine market "
     "mcp_server paper research server team telemetry profiles desk workspace margin quantlab companion shared_ai"
 ).split()
 

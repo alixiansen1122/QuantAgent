@@ -95,86 +95,117 @@
             const text=$("wfText").value.trim();
             if(!text)return toast("请填写目标");
             const pair=$("wfPair").value,repair=$("wfRepair").checked;
-            const primary=config,analyst=secondary||config;
-            const repairLog=[],state=[];
-            let i=-1;
-            const update=()=>{
-                if(!alive())throw Error("left");
-                mount($("wfTrace"),state,i);
-            };
-            function begin(tool,message,input){
-                state[++i]={start:Date.now(),tool,text:message,input};update();
-            }
-            function done(message,html="",output=null){
-                Object.assign(state[i],{text:message,html,output,done:true,ms:Date.now()-state[i].start});
-                update();
-            }
-            function step(e){
-                if(alive()&&e.type==="step"){state[i].text=e.text;update()}
-            }
             $("wfStart").disabled=true;
             $("wfResult").replaceChildren();
             try{
-                begin("Intent · "+model(),"读取同合约历史与偏好，解析研究目标。",{目标:text,默认合约:pair});
-                let account=await post("workspace",{symbol:pair});
-                if(!alive())return;
-                const {size,stop,take,maxDD,dayLoss}=account.prefs;
-                const base={...baseSpec,size:account.memory.size,stop,take,maxDD,dayLoss};
-                const plan=await post("plan",{text,spec:base,symbols:[pair],config:primary});
-                const {symbols,kinds,spec}=plan;
-                if(!alive())return;
-                if(symbols[0]!==pair){
-                    account=await post("workspace",{symbol:symbols[0]});
-                    if(!/仓位|持仓比例|头寸|position/i.test(text))spec.size=account.memory.size;
-                }
-                const trace=account.memory;
-                done(`${plan.mode} · ${symbols.join(" / ")}，${kinds.length} 个候选模板。${plan.warnings.join(" ")}`,
-                   viewCard("记忆与默认约束",`按首个合约 ${trace.symbol} 的近 ${trace.n} 项记录设置默认仓位 ${trace.size}%。当前研究仓位 ${spec.size}%，回撤上限 ${spec.maxDD}%。${trace.notes.join("。")}`),plan);
-                begin("MCP · price_trend + trade_flow","读取已收盘行情和最近成交。",{symbol:symbols[0],period:spec.period});
-                const calls=[];
-                for(const name of ["price_trend","trade_flow"]){
-                    if(!alive())return;
-                    try{calls.push(await post("mcp",{name,symbol:symbols[0],period:spec.period}))}
-                    catch(e){repairLog.push(name+" 读取失败，跳过实时背景，继续历史验证。")}
-                }
-                done(`取回 ${calls.length} 项行情证据。${repairLog.join(" ")}`,calls.map(c=>jview(c.facts,c.name)).join(""),calls);
-                begin("Research · screen","准备按合约读取连续行情并对比训练段表现。",{symbols,kinds,spec,repair});
-                const created=await post("study",{kind:"experiment",repair,plan:{symbols,kinds,spec,news:true}});
-                currentStudy=created.id;
-                let t=created;
-                while(isBusy(t.status)){
-                    await delay(650);
-                    if(!alive())return;
-                    t=await post("task",{id:t.id});
-                    state[i].text=t.message;
-                    state[i].html=table(["步骤","状态","耗时"],t.steps.map(x=>[esc(x.title),esc(x.state),x.ms+" ms"]));
-                    update();
-                }
-                if(t.status!=="完成")throw Error(t.message);
-                done(`完成 ${t.steps.length} 个步骤，${t.passed} 个合约通过。`,state[i].html,t.steps);
-                begin("Time split · holdout","核对留出段和成本压力。",{研究编号:t.id});
-                const candidate=t.results.find(r=>r.eligible)||t.results.find(r=>r.spec);
-                if(!candidate)throw Error("样本不足，请缩短周期。");
-                const p=candidate.spec;
-                done(`按合约顺序复核${candidate.eligible?"首个通过项":"首个可计算项，当前无通过项"} ${p.symbol}，共 ${p.count} 根。`,compare(t.results),t.results.map(x=>({symbol:x.symbol,spec:x.spec,validation:x.validation,reasons:x.reasons})));
-                begin("Risk · IC / CVaR","检查因子与重采样波动。",p);
-                const risk=await post("risk",{spec:{...p,count:Math.min(3000,p.count)},weights:{[p.symbol]:100}},step);
-                done(`风险窗口截至 ${timeStr(risk.end)}，使用最多 3,000 根样本。`,riskBody(risk),risk.folds);
-                begin("Debate · "+(analyst?.model||"规则计算"),"并行检查多空证据与新闻。",p);
-                const review=await post("debate",{spec:p,config:analyst},step);
-                done("单独复核历史验证、事件风险及报价时效。",decision(review),{good:review.good,bad:review.bad,news:review.news});
-                begin("Gate · 只读风控","汇总验证结果。",{信号:review.signal});
-                done(review.verdict,viewCard("最终依据",review.reasons.join("。")||"历史验证及实时风控已通过，等待模拟确认。"),{截止:timeStr(review.end),通过:!!review.proof});
-                last={state,text,task:t,review};
-                drawResult(last,$("wfResult"));
-            }catch(e){
+                const ctx=await runResearch({text,pair,repair,alive,
+                    progress:(state,i)=>mount($("wfTrace"),state,i)});
                 if(alive()){
-                    Object.assign(state[i],{error:true,text:e.message,ms:Date.now()-state[i].start});
-                    update();
-                    $("wfResult").innerHTML=fail("流程已停止。已创建的历史任务可在自主研究页查看。");
+                    drawResult(ctx,$("wfResult"));
+                    window.assistantStudyReady?.(ctx);
                 }
+            }catch(e){
+                if(alive())$("wfResult").innerHTML=fail("流程已停止。已创建的历史任务可在自主研究页查看。");
             }finally{if(alive()){$("wfStart").disabled=false;refresh()}}
         };
+    };
+
+    async function runResearch({text,pair,previous,repair=false,progress,control={},alive=()=>true,targeted=false}){
+        function check(){
+            if(control.cancelled||!alive())throw Error("研究已停止。");
+        }
+        const primary=config,analyst=secondary||config;
+        const repairLog=[],state=[];
+        let i=-1;
+        const update=()=>{
+            check();
+            progress(state,i,ids);
+        };
+        function begin(tool,message,input){
+            state[++i]={start:Date.now(),tool,text:message,input};update();
+        }
+        function done(message,html="",output=null){
+            Object.assign(state[i],{text:message,html,output,done:true,ms:Date.now()-state[i].start});
+            update();
+        }
+        function step(e){
+            if(alive()&&e.type==="step"){state[i].text=e.text;update()}
+        }
+        try{
+            begin("Intent · "+(previous?"沿用上次参数":model()),"读取同合约历史与偏好，解析研究目标。",{目标:text,默认合约:pair});
+            let account=await post("workspace",{symbol:pair});
+            check();
+            const {stop,take,maxDD,dayLoss}=account.prefs;
+            const base=previous?.spec||{...baseSpec,size:account.memory.size,stop,take,maxDD,dayLoss};
+            const plan=await post("plan",{text,spec:base,symbols:previous?.symbols||[pair],targeted,config:previous?null:primary});
+            if(previous&&!/均线|SMA|通道|动量|因子|突破|布林|BOLL|MACD|RSI|全策略|全部策略|所有策略|自适应|组合/i.test(text)){
+                plan.kinds=previous.kinds;
+            }
+            const {symbols,kinds,spec}=plan;
+            check();
+            if(symbols[0]!==pair){
+                account=await post("workspace",{symbol:symbols[0]});
+                if(!/仓位|持仓比例|头寸|position/i.test(text))spec.size=account.memory.size;
+            }
+            const trace=account.memory;
+            done(`${plan.mode} · ${symbols.join(" / ")}，${kinds.length} 个候选模板。${plan.warnings.join(" ")}`,
+               viewCard("记忆与默认约束",`按首个合约 ${trace.symbol} 的近 ${trace.n} 项记录设置默认仓位 ${trace.size}%。当前研究仓位 ${spec.size}%，回撤上限 ${spec.maxDD}%。${trace.notes.join("。")}`),plan);
+            begin("MCP · price_trend + trade_flow","读取已收盘行情和最近成交。",{symbol:symbols[0],period:spec.period});
+            const calls=[];
+            for(const name of ["price_trend","trade_flow"]){
+                check();
+                try{calls.push(await post("mcp",{name,symbol:symbols[0],period:spec.period}))}
+                catch(e){repairLog.push(name+" 读取失败，跳过实时背景，继续历史验证。")}
+            }
+            done(`取回 ${calls.length} 项行情证据。${repairLog.join(" ")}`,calls.map(c=>jview(c.facts,c.name)).join(""),calls);
+            begin("Research · screen","准备按合约读取连续行情并对比训练段表现。",{symbols,kinds,spec,repair});
+            const created=await post("study",{kind:"experiment",repair,plan:{symbols,kinds,spec,news:true}});
+            control.taskId=created.id;
+            if(control.cancelled)await post("task",{id:created.id,cancel:true}).catch(()=>{});
+            check();
+            currentStudy=created.id;
+            let t=created;
+            while(isBusy(t.status)){
+                await delay(650);
+                check();
+                t=await post("task",{id:t.id});
+                state[i].text=t.message;
+                state[i].html=table(["步骤","状态","耗时"],t.steps.map(x=>[esc(x.title),esc(x.state),x.ms+" ms"]));
+                update();
+            }
+            control.taskId=null;
+            if(t.status!=="完成")throw Error(t.message);
+            done(`完成 ${t.steps.length} 个步骤，${t.passed} 个合约通过。`,state[i].html,t.steps);
+            begin("Time split · holdout","核对留出段和成本压力。",{研究编号:t.id});
+            const candidate=t.results.find(r=>r.eligible)||t.results.find(r=>r.spec);
+            if(!candidate)throw Error("样本不足，请缩短周期。");
+            const p=candidate.spec;
+            done(`按合约顺序复核${candidate.eligible?"首个通过项":"首个可计算项，当前无通过项"} ${p.symbol}，共 ${p.count} 根。`,compare(t.results),t.results.map(x=>({symbol:x.symbol,spec:x.spec,validation:x.validation,reasons:x.reasons})));
+            begin("Risk · IC / CVaR","检查因子与重采样波动。",p);
+            const risk=await post("risk",{spec:{...p,count:Math.min(3000,p.count)},weights:{[p.symbol]:100}},step);
+            done(`风险窗口截至 ${timeStr(risk.end)}，使用最多 3,000 根样本。`,riskBody(risk),risk.folds);
+            begin("Debate · "+(analyst?.model||"规则计算"),"并行检查多空证据与新闻。",p);
+            const review=await post("debate",{spec:p,config:analyst},step);
+            done("单独复核历史验证、事件风险及报价时效。",decision(review),{good:review.good,bad:review.bad,news:review.news});
+            begin("Gate · 只读风控","汇总验证结果。",{信号:review.signal});
+            done(review.verdict,viewCard("最终依据",review.reasons.join("。")||"历史验证及实时风控已通过，等待模拟确认。"),{截止:timeStr(review.end),通过:!!review.proof});
+            last={state,text,task:t,review,plan};
+            return last;
+        }catch(e){
+            if(alive()&&!control.cancelled&&state[i]){
+                Object.assign(state[i],{error:true,text:e.message,ms:Date.now()-state[i].start});
+                update();
+            }
+            throw e;
+        }finally{control.taskId=null}
+    }
+    window.runAssistantResearch=runResearch;
+    window.openResearchResult=async ctx=>{
+        last=ctx;
+        await openFlow(ctx.text);
+        $("wfPair").value=ctx.review.spec.symbol;
+        $("wfPair").onchange();
+        $("wfResult").scrollIntoView({block:"center"});
     };
 
     window.leaveShowcase=()=>clearInterval(playing);
@@ -327,7 +358,7 @@
         root.innerHTML=panel("策略参数理解评测",`<p>使用相同的三条合成指令，其中一条重复两次。比较四次完整参数的精确匹配率、重复一致性和延迟。调用失败或未执行的用例按未通过统计。</p>
             <div class="wsFields"><label>评测对象<select id="benchSelect"><option value="rules">本地规则</option>${config?`<option value="primary">主模型 · ${esc(model())}</option>`:""}${secondary?`<option value="secondary">评审 · ${esc(reviewModel())}</option>`:""}</select></label>
             <label>提示词版本<select id="benchVer"><option value="B">B · 约束与否定</option><option value="A">A · 基础提取</option></select></label>${button("wsEvaluate","运行四次评测","accent")}</div>
-            <p class="hint" id="benchStatus">未配置模型时可测试规则。当前剩余请求数 ${Math.max(0,d.prefs.maxCalls-d.calls)}。</p>`,button("benchModel","配置模型"))+
+            <p class="hint" id="benchStatus">未配置模型时可测试规则。个人预算剩余 ${Math.max(0,d.prefs.maxCalls-d.calls)} 次。${quotaText(d)}</p>`,button("benchModel","配置模型"))+
             panel("近期结果",b.length?table(["时间","模型","版本","精确匹配率","重复一致","平均耗时"],b.map(x=>[timeStr(x.at),esc(x.model),esc(x.version),x.accuracy+"%",x.stable==null?"—":x.stable?"是":"否",x.mean+" ms"]))+b.map(x=>jview(x.trials,`${x.model} · ${x.version} · ${timeStr(x.at)}`)).join(""):'<p class="hint">还没有评测记录。</p>')+usage(d);
         $("benchModel").onclick=()=>openTools("prefs");
         $("wsEvaluate").onclick=async()=>{

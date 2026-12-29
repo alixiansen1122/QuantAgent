@@ -72,7 +72,7 @@
         }catch(e){if(isCurrent(seq))$("dEvents").textContent=e.message}
     }
     function home(){
-        $("deskBody").innerHTML=`<div id="firstStudy"></div><div class="box deskStats" id="deskStats"><div class="dPad hint">正在读取模拟账户…</div></div>
+        $("deskBody").innerHTML=`<div id="assistantEntry"></div><div id="firstStudy"></div><div class="box deskStats" id="deskStats"><div class="dPad hint">正在读取模拟账户…</div></div>
         <div class="seedNote">普通模拟账户首次打开会载入 BTC 历史交易样例。<button type="button" class="link" data-learn="示例持仓">为什么已有持仓？</button></div>
         <div class="dGrid"><section class="box dChart">
         <div class="bar"><div class="flex"><select id="dSymbol" class="qaSelect" aria-label="行情合约">${$("symbol").innerHTML}</select><span class="small">永续</span></div>
@@ -86,6 +86,7 @@
         ${block("最新决策",`<div id="dRecent">正在加载…</div>`,`<button data-go="memory" class="link">全部记录 →</button>`)}
         ${block("研究工具",`<div class="dLinks">${chip("策略回测","line","test")}${chip("多空评审","layers","debate")}${chip("新闻关联","file","news")}${chip("风险中心","activity","risk")}${chip("投研团队","spark","team")}${chip("Agent 监控","gear","monitor")}</div>`)}
         </div>`;
+        window.mountAssistantEntry?.();
         window.showFirstStudy?.();
         $("dSymbol").value=symbol;
         $("dSymbol").onchange=()=>{symbol=$("symbol").value=$("dSymbol").value;switchChart();updateDeskChart()};

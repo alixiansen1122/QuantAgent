@@ -33,7 +33,7 @@ PUBLIC = {"/api/config"}
 PRIVATE = {
     "/api/margin","/api/quantlab","/api/workspace","/api/calendar","/api/stocks","/api/benchmark","/api/mcp",
     "/api/desk","/api/risk","/api/debate","/api/automate","/api/memory",
-    "/api/market", "/api/news", "/api/feed",
+    "/api/market", "/api/news", "/api/feed", "/api/assist",
     "/api/plan", "/api/study", "/api/task", "/api/monitor", "/api/draft",
     "/api/validate", "/api/optimize", "/api/race", "/api/arena", "/api/deploy",
     "/api/control", "/api/backtest", "/api/team", "/api/command", "/api/confirm",
@@ -66,7 +66,7 @@ def issue_ticket(key):
 
 def attach_model(visitor, path, body):
     # Never merge an untrusted destination, model or credential with a bound key.
-    if path not in {"/api/model", "/api/ask", "/api/team", "/api/command", "/api/debate",
+    if path not in {"/api/assist", "/api/model", "/api/ask", "/api/team", "/api/command", "/api/debate",
                     "/api/plan", "/api/draft", "/api/study", "/api/benchmark"}:
         return body
     config = body if path == "/api/model" else body.get("config")

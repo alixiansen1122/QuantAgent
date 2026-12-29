@@ -92,6 +92,7 @@ function preferRules(){
 }
 function setPrimary(next,remember=false){
     config=next;
+    window.updateAssistantModel?.();
     if(remember&&cloudDemo){
         try{
             if(next?.format==="shared")localStorage.removeItem("qa-model-mode");

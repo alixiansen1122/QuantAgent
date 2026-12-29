@@ -26,7 +26,7 @@ from market import CSV_COLS, SafeError, account, fill_row, import_csv, load_mark
 WEB = Path(__file__).resolve().parent / "web"
 MIME = {
     **{"/"+name: ("text/css" if name.endswith(".css") else "text/javascript")
-       for name in ("learn.css","learn.js","workspace.js","workspace.css","workflow.js","radar.js","radar.css","terminal.js","terminal.css",
+       for name in ("assistant.js","assistant.css","learn.css","learn.js","workspace.js","workspace.css","workflow.js","radar.js","radar.css","terminal.js","terminal.css",
                     "margin.js","margin.css","quantlab.js","quantlab.css")},
     "/case.json":"application/json",
     "/desk.js": "text/javascript",
@@ -68,6 +68,7 @@ def market_view(symbol, period, fresh):
 
 def handle_api(path, b):
     routes = {
+        "/api/assist": "全局助手",
         "/api/team": "多 Agent 协作",
         "/api/draft": "策略生成",
         "/api/ask": "复盘助手",
@@ -93,6 +94,9 @@ def handle_api(path, b):
 
 
 def _handle(path, b):
+    if path == "/api/assist":
+        import assistant_api
+        return assistant_api.route(b)
     if path == "/api/quantlab":
         import quantlab
         return quantlab.handle(b)
