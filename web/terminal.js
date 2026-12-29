@@ -116,9 +116,18 @@
     const pairName=s=>s.slice(0,-4)+"/USDT";
     const compact=v=>v<1?short(v):v<1000?num(v,1):v<1e6?num(v/1000,1)+"k":v<1e9?num(v/1e6,2)+"m":num(v/1e9,2)+"b";
     const quantity=v=>v<100?short(v):compact(v);
-    const switches=(group,list,selected)=>list.map(k=>`<button data-${group}="${k}" aria-pressed="${selected===k}">${k}</button>`).join("");
+    const names={BTC:"比特币",ETH:"以太币",SOL:"Solana",BNB:"BNB",XRP:"瑞波币",DOGE:"狗狗币"};
+    const durations={"1m":"1 分钟","5m":"5 分钟","15m":"15 分钟","1h":"1 小时","4h":"4 小时","1d":"1 天"};
+    const guides={
+        VOL:"成交量柱越高，这段时间成交的币越多。颜色跟随这根 K 线的涨跌。",
+        MACD:"金线和紫线反映快慢均线之间的变化。柱子显示两线差距，向上或向下表示差值正负。",
+        RSI:"相对强弱指标在 0 到 100 之间，越高说明近期上涨幅度相对更大。",
+        KDJ:"三条线反映收盘价在近期高低区间中的位置，J 线对变化更敏感。",
+        ATR:"平均真实波幅越大，近期价格波动越大。它不区分上涨或下跌。"
+    };
+    const switches=(group,list,selected)=>list.map(k=>`<button data-${group}="${k}" aria-pressed="${selected===k}" title="${guides[k]||'每根 K 线表示 '+durations[k]}">${k}</button>`).join("");
     const select=(list,choice,label=x=>x)=>list.map(p=>`<option value="${p}" ${choice===p?"selected":""}>${label(p)}</option>`).join("");
-    const panels={watch:"合约自选",book:"盘口深度",flow:"成交分布",tape:"大额成交"};
+    const panels={watch:"关注的币种",book:"买卖挂单",flow:"成交分布",tape:"大额成交"};
     const defaults={pair:"BTCUSDT",tf:"15m",compare:"1h",sub:"MACD",ema:true,boll:false,marks:true,linked:true,layout:"balanced",
         panelOrder:Object.keys(panels),favorites:["BTCUSDT","ETHUSDT"],onlyStars:false,sort:"default",threshold:25000,alarms:{}};
 
@@ -177,12 +186,22 @@
                <span></span>${switches("sub",Object.keys(oscillators),cfg.sub)}</div>
             <div id="qtRead" class="qtLegend"></div>
             <div class="qtCanvas"><canvas id="qtMain" tabindex="0" role="img" aria-label="主图，滚轮缩放、按住拖动，方向键平移，加减号调整缩放，Home 回到最新"></canvas></div>
+            <div id="qtHint" class="qtExplain"></div>
             <div class="qtBar qtBottom"><small id="qtWindow"></small><div>
              <button data-zoom="1" aria-label="放大">＋</button><button data-zoom="-1" aria-label="缩小">−</button><button id="qtLatest">最新</button></div></div>
             <div id="qtTwin" ${cfg.linked?"":"hidden"}><div class="qtLegend" id="qtAltRead"></div><canvas id="qtAlt" tabindex="0" role="img" aria-label="联动周期，可移入联动主图光标"></canvas></div>
             <div id="qtSelection" hidden></div>
           </section>`;
-        root.innerHTML=`<div id="qtTop" class="box">
+        root.innerHTML=`<div class="qtIntro"><h1>交易终端</h1><span>查看合约行情，使用虚拟资金练习</span>
+            <div><b class="pos">↗ 绿涨</b><b class="neg">↘ 红跌</b></div></div>
+          <details class="qtGuide"><summary>第一次看 K 线？<span id="qtGuideText"></span></summary>
+            <div class="qtLessons">
+              <p><b>先看报价</b>BTC/USDT 表示用 USDT 给比特币计价。这里显示永续合约行情，24 小时涨跌幅以一天前的价格为参照。</p>
+              <p><b>再看一根 K 线</b>粗柱两端是开盘价和收盘价，细线上下端是最高价和最低价。绿柱收盘高于开盘，红柱相反。未收盘的柱子还会变化。</p>
+              <p><b>最后试试图表</b>滚动缩放、拖动平移，点选价格可预填模拟限价。B 和 S 标记模拟买入和卖出。下单需要另行确认。</p>
+            </div><p class="qtExplain">EMA 是更重视近期价格的均线。BOLL 的上下轨反映价格波动范围。勾选联动可对照两个时间周期。</p>
+          </details>
+          <div id="qtTop" class="box">
           <div><select id="qtPair" aria-label="交易终端合约">${select(pairs,cfg.pair,pairName)}</select><small id="qtSource">正在载入行情</small></div>
           <div id="qtLast"></div>
           <div id="qtMetrics"></div>
@@ -198,6 +217,10 @@
         const children=cfg.panelOrder.map(k=>body[k]);
         root.querySelector(".qtLeft").innerHTML=children.slice(0,2).join("");
         root.querySelector(".qtRightSide").innerHTML=children.slice(2).join("");
+    }
+    function explain(){
+        $("qtGuideText").textContent=`每根柱子代表 ${durations[cfg.tf]}，点这里看说明`;
+        $("qtHint").innerHTML=`<b>${cfg.sub}</b>　${guides[cfg.sub]}`;
     }
     function rearrange(){
         const left=root.querySelector(".qtLeft"),right=root.querySelector(".qtRightSide");
@@ -239,7 +262,7 @@
         if(!w||!h)return;
         const ratio=Math.max(1,Math.min(3,window.devicePixelRatio||1)),ctx=cv.getContext("2d");
         cv.width=Math.round(w*ratio);cv.height=Math.round(h*ratio);
-        ctx.scale(ratio,ratio);ctx.font="11px Consolas,monospace";ctx.textBaseline="middle";
+        ctx.scale(ratio,ratio);ctx.font="12px Consolas,monospace";ctx.textBaseline="middle";
         const line=(x,y,u,v,c,dashed=false)=>{
             ctx.strokeStyle=c;
             ctx.setLineDash(dashed?[4,4]:[]);
@@ -259,7 +282,7 @@
         const t=pointer?.time,hover=inBar(bars,t);
         let start=count-n-(twin?0:clip(viewport.offset,0,count-n));
         if(pointer&&pointer.id!==id&&hover>=0)start=clip(hover-Math.floor(n/2),0,count-n);
-        const right=w-(w<430?66:77),left=9,step=(right-left)/n;
+        const right=w-(w<430?71:82),left=9,step=(right-left)/n;
         const yTop=15,yBase=twin?h-29:h-Math.max(94,Math.round(h*.27));
         const x=i=>left+(i-start+.5)*step;
         const rows=bars.slice(start,start+n),bands=[];
@@ -280,8 +303,10 @@
         const values=keys.map(k=>`<span style="color:${colors[k]}">${legend[k]} ${vals[k][idx]==null?"—":k==="vol"?compact(vals[k][idx]):num(vals[k][idx],Math.min(7,dec(cfg.pair)+2))}</span>`).join("");
         const info=trades.filter(r=>r.time>=b[0]&&r.time<=b[6]).map(r=>`<span class="${r.side==="BUY"?"pos":"neg"}">模拟${r.side==="BUY"?"买":"卖"} ${fmt(r.price)}</span>`).join("");
         const off=pointer&&!active?" · 超出当前窗口":"";
-        read.innerHTML=`<b>${tf} · ${timeStr(b[0]).slice(5,16)}${off}</b>${!fresh(rec)?'<span class="warn">历史快照</span>':+b[6]>Date.now()?'<span>未收盘</span>':""}
-            <span>开 ${fmt(b[1])}　高 ${fmt(b[2])}　低 ${fmt(b[3])}　收 <b class="${sign(b[4]-b[1])}">${fmt(b[4])}</b></span>${values}${info}`;
+        const open=+b[6]>Date.now(),change=100*(+b[4]/+b[1]-1);
+        read.innerHTML=`<b>${twin?"联动图 · ":""}${durations[tf]} · ${timeStr(b[0]).slice(5,16)}${off}</b>${!fresh(rec)?'<span class="warn">历史快照</span>':open?'<span>未收盘</span>':""}
+            <b class="${sign(change)}">本根 ${signed(change)}%</b>
+            <span class="qtOHLC">${["开盘","最高","最低",open?"最新":"收盘"].map((t,i)=>`<span>${t} <b class="${i===3?sign(change):""}">${fmt(b[i+1])}</b></span>`).join("")}</span>${values}${info}`;
         scales.set(id,{bars,start,n,right,left,step,yTop,yBase,inverse});
         const divisions=twin?2:4;
         for(let i=0;i<=divisions;i++){
@@ -451,9 +476,9 @@
         const r=dataAt(cfg.tf);
         $("qtSource").textContent=!r?markError||"正在载入行情":`${fresh(r)?"Binance 永续":"历史快照"} · ${timeStr(r.ts).slice(5)} UTC+8`;
         $("qtSource").className=fresh(r)?"":"warn";
-        $("qtLast").innerHTML=r?`<strong>${fmt(r.price)}</strong><small class="${sign(r.pct)}">${signed(r.pct)}%　24h</small>`:"—";
+        $("qtLast").innerHTML=r?`<strong>${fmt(r.price)}</strong> <small>USDT</small><div class="${sign(r.pct)}">24 小时${+r.pct>0?"上涨":+r.pct<0?"下跌":"持平"} ${num(Math.abs(r.pct))}%</div>`:"—";
         $("qtMetrics").innerHTML=r?[
-            ["24h 最高",fmt(r.high)],["24h 最低",fmt(r.low)],["成交额 · USDT",compact(+r.turnover)],["标记价",fmt(r.mark)],["资金费率",num(r.funding*100,4)+"%"]
+            ["24h 最高",fmt(r.high)],["24h 最低",fmt(r.low)],["成交额 · USDT",unit(+r.turnover)],["标记价",fmt(r.mark)],["资金费率",num(r.funding*100,4)+"%"]
         ].map(([k,v])=>`<div><small>${k}</small><b>${v}</b></div>`).join(""):"";
         $("qtOrders").disabled=!quoteReady(pairLedger()?.quote)||!fresh(r)||submitting;
     }
@@ -476,7 +501,7 @@
             return `<div class="qtPairRow ${s===cfg.pair?"qtActive":""}">
                 <button data-star="${s}" aria-pressed="${fav}" aria-label="${fav?"取消自选":"添加自选"} ${s}">${fav?"★":"☆"}</button>
                 <button data-pair="${s}" title="${r?timeStr(r.ts)+" · "+r.period+" 收盘走势":"载入中"}">
-                  <span>${s.slice(0,-4)}${cfg.alarms[s]?" •":""}<small>${r&&!fresh(r)?"历史":r?r.period+" · "+t8(r.ts).slice(0,5):"USDT"}</small></span>
+                  <span>${s.slice(0,-4)}${cfg.alarms[s]?" •":""}<small>${r&&!fresh(r)?"历史快照":names[s.slice(0,-4)]}</small></span>
                   ${line}<span>${fmt(r?.price,s)}<small class="${sign(r?.pct)}">${r?signed(r.pct)+"%":"—"}</small></span>
                 </button></div>`;
         }).join("")||'<p class="qtEmpty">暂无自选，切换到全部并点星标收藏。</p>';
@@ -524,10 +549,10 @@
         const buy=dist.reduce((s,d)=>s+d.buy,0),sell=dist.reduce((s,d)=>s+d.sell,0);
         const ratio=100*buy/(buy+sell||1);
         const historical=!fresh(r);
-        $("qtFlow").innerHTML=`<div class="qtCaption"><div class="row"><b class="pos">主买 ${num(ratio,1)}%</b><b class="neg">主卖 ${num(100-ratio,1)}%</b></div>
+        $("qtFlow").innerHTML=`<div class="qtCaption"><div class="row"><b class="pos">主动买 ${num(ratio,1)}%</b><b class="neg">主动卖 ${num(100-ratio,1)}%</b></div>
           <div class="qtShare"><i style="width:${ratio}%"></i></div>
           ${dist.map(d=>`<div class="qtDist" title="主动买 ${num(d.buy)}　主动卖 ${num(d.sell)} USDT"><span>${fmt(d.price)}</span><div><i style="width:${100*d.buy/max}%"></i><i style="width:${100*d.sell/max}%"></i></div><b>${compact(d.buy+d.sell)}</b></div>`).join("")}
-          <small>${historical?"历史":"最新"} ${r.tape.length} 笔 · 价区中点 / 成交额</small></div>`;
+          <small>${historical?"历史":"最新"} ${r.tape.length} 笔。左侧是价格区间中点，右侧是成交额。k 表示千，m 表示百万。</small></div>`;
         if(!historical)for(const t of r.tape){
             if(+t[5]>=cfg.threshold&&Math.abs(Date.now()-t[1])<45000)large.set(t[0],t);
         }
@@ -554,7 +579,7 @@
         $("qtBook").innerHTML=`<div class="qtCaption"><div class="qtTrade"><span>价格</span><span>数量</span><span>累计</span></div>${render(asks,false).reverse().join("")}
             <div class="qtSpread">价差　${short(+(asks[0].p-bids[0].p).toFixed(8))}</div>${render(bids,true).join("")}
             <svg viewBox="0 0 244 66" role="img" aria-label="盘口五档累计挂单量">${curve(bids,true)}${curve(asks,false)}</svg>
-            <small>五档累计深度 · ${cfg.pair.slice(0,-4)}</small></div>`;
+            <small>上方红色为卖单，下方绿色为买单。挂单尚未成交，数量单位为 ${cfg.pair.slice(0,-4)}。</small></div>`;
     }
     function receive(d,source){
         if(d?.s!==cfg.pair||!Number.isFinite(+d.E)||Math.abs(Date.now()-d.E)>15000||book?.E>+d.E)return;
@@ -723,7 +748,7 @@
         $("qtCompare").innerHTML=select(periods.filter(p=>p!==cfg.tf),cfg.compare);
         $("qtCompare").hidden=$("qtTwin").hidden=!cfg.linked;
         $("qtLink").setAttribute("aria-pressed",String(cfg.linked));
-        showSelection();updateTop();updateLedger();updateTrades();watch();depth();drawSoon();tick();
+        explain();showSelection();updateTop();updateLedger();updateTrades();watch();depth();drawSoon();tick();
     }
     function fullscreen(flag){
         zoomed=flag;
@@ -756,6 +781,7 @@
             save();drawSoon();
         }else if(b.sub){
             cfg.sub=b.sub;
+            explain();
             for(const btn of root.querySelectorAll("[data-sub]"))btn.setAttribute("aria-pressed",String(btn.dataset.sub===cfg.sub));
             save();drawSoon();
         }else switch(target.id){

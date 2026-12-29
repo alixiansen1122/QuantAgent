@@ -71,11 +71,19 @@
         $("mxGap").disabled=v.count<2;
         $("mxLevOut").textContent=v.lev+"×";
         const nominal=v.lev*v.stake;
-        $("mxPreview").innerHTML=`<div class="row"><span>名义金额</span><b>${num(nominal)} USDT</b></div>
+        $("mxPreview").innerHTML=`<div class="row"><span>模拟交易金额</span><b>${num(nominal)} USDT</b></div>
           <div class="row"><span>预计手续费</span><b>${num(nominal*.0005,4)} USDT</b></div>
           <div class="row"><span>单批数量约</span><b>${q&&v.count>0?px((nominal/v.count)/(v.kind==="market"?q.mark:v.price||q.mark)):"—"} ${selected.slice(0,-4)}</b></div>`;
         const halted=!q||Math.abs(Date.now()-q.markTime)>15000||data?.metrics.free==null||!!Object.keys(data?.requests||{}).length;
-        for(const id of ["mxLong","mxShort"])$(id).disabled=halted;
+        const unavailable=!q||Math.abs(Date.now()-q.markTime)>15000;
+        const caution=nominal*.0005+v.stake>(data?.metrics.free??Infinity);
+        $("mxImpact").innerHTML=v.stake>0&&Number.isFinite(nominal)?
+            `<b>${num(v.stake)} × ${v.lev} 倍杠杆</b>，满额成交后，价格每变动 1%，盈亏约变动 <strong>${num(nominal*.01)} USDT</strong>，未扣费用。`:"请输入有效的保证金金额。";
+        $("mxModeHelp").textContent=(v.mode==="cross"?"全仓会动用账户共享资金。":"逐仓只使用本笔划入的保证金。")+
+            ({market:"市价单会尝试按当前报价成交。",limit:"限价单只在指定价格或更优价格成交。",stop:"开多等价格向上突破，开空等价格向下突破。"}[v.kind]);
+        $("mxBlock").textContent=unavailable?"等待实时买卖报价，暂时无法开仓。":halted?"等待全部持仓报价或资金费结算。":caution?"可用金额不足，请为手续费留出余额。":"点击后可先查看成交估算，再确认。";
+        $("mxBlock").className=halted||caution?"warn":"hint";
+        for(const id of ["mxLong","mxShort"])$(id).disabled=halted||caution;
     }
     function confirm(title,summary,action,params){
         const version=data.version;
@@ -146,10 +154,13 @@
         const peak=Math.max(...asks.concat(bids).map(v=>v[1]));
         const side=(arr,c)=>arr.map(([price,qty])=>`<div class="row mxLevel ${c}"><i style="width:${qty/peak*100}%"></i><b>${px(price)}</b><span>${px(qty)}</span><span>${num(price*qty,0)}</span></div>`).join("");
         return `<div class="row hint"><span>价格</span><span>数量</span><span>金额 USDT</span></div>
+          <div class="mxBookLabel neg">卖方报价 · 开多时买入</div>
           ${side(asks.reverse(),"neg")}
-          <div class="row mxMark"><strong>${px(q.mark)}</strong><span>标记价</span></div>
+          <div class="row mxMark"><strong>${px(q.mark)}</strong><span>标记价 · 用于计算盈亏</span></div>
+          <div class="mxBookLabel pos">买方报价 · 开空时卖出</div>
           ${side(bids,"pos")}
-          <div class="mxQuote row"><span>当前显示费率</span><b>${signed(q.rate*100,5)}%</b></div>
+          <div class="mxQuote row"><span>当前资金费率</span><b>${signed(q.rate*100,5)}%</b></div>
+          <p class="mxFunding">${q.rate>0?"费率为正时，持有多仓向空仓付费。":q.rate<0?"费率为负时，持有空仓向多仓付费。":"费率为零时不收取资金费。"}以实际结算为准。</p>
           <div class="row"><span>预计下次结算</span><b>${timeStr(q.next).slice(5)}</b></div>`;
     }
     function positions(list){
@@ -158,10 +169,11 @@
           <span>${p.closing?esc(p.closing)+"执行中":p.mark?"浮盈亏 "+colour(p.pnl):"缺少行情"}</span></div>
           <div class="mxCols">${metric("入场均价",px(p.entry))}${metric("标记价",px(p.mark))}${metric("持仓数量",px(p.qty))}
           ${metric("已占保证金",fmt(p.initial,4))}${metric("预估强平价",px(p.liq))}${metric("保证金缓冲",fmt(p.cushion))}</div>
+          ${p.mark&&p.liq?`<div class="mxRiskRead">假设其他价格不变，标记价再${p.side===1?"下跌":"上涨"}约 <b>${num(Math.abs(1-p.liq/p.mark)*100)}%</b> 可能触发强制平仓。</div>`:""}
           <div class="row"><span class="hint">止损 ${px(p.stop||null)}　止盈 ${px(p.take||null)}　追踪 ${p.trail?p.trail+"% · 极值 "+px(p.peak):"—"}</span>
           <div class="flex">${p.mode==="isolated"?`<button class="link" data-mx="collateral" data-sym="${p.symbol}" ${!p.mark||p.closing||data.metrics.free<.01?"disabled":""}>追加保证金</button>`:""}
           <button class="link" data-mx="protect" data-sym="${p.symbol}" ${!p.mark||p.closing?"disabled":""}>联动保护</button><button class="outline" data-mx="close" data-sym="${p.symbol}" ${!p.mark||p.closing?"disabled":""}>减仓 / 平仓</button></div></div>
-          </article>`).join(""):empty("暂无持仓。可从下单区选择方向、保证金和杠杆。");
+          </article>`).join(""):empty("还没有持仓。模拟成交后，这里会显示盈亏、可能被强制平仓的价格和止盈止损设置。");
     }
     function render(){
         if(!visible||!data||!$("mxFeed"))return;
@@ -170,7 +182,7 @@
         if(Object.keys(requests).length)issues.push("资金费结算记录待核实，暂停开仓。");
         $("mxFeed").className=issues.length?"warn":"pos";
         $("mxFeed").textContent=issues.join(" · ")||`盘口已更新 · ${t8(data.at)} UTC+8`;
-        $("mxTotals").innerHTML=metric("模拟权益 · USDT",fmt(a.equity))+metric("钱包余额",fmt(a.wallet))+
+        $("mxTotals").innerHTML=metric("账户总值 · USDT",fmt(a.equity))+metric("钱包余额",fmt(a.wallet))+
             metric("可用保证金",fmt(a.free))+metric("挂单预占",fmt(a.pending))+metric("维持保证金",fmt(a.maintenance))+
             metric("浮动盈亏",a.floating==null?"—":signed(a.floating),sign(a.floating));
         $("mxDepth").innerHTML=ladder(quote);
@@ -191,24 +203,31 @@
     window.openMargin=()=>{
         window.openWorkspace("margin");
         visible=true;
-        host.innerHTML=`<div class="row mxHeader"><div><h1>合约模拟</h1><span class="hint">高级账户 · 初始 10,000 虚拟 USDT · 与普通模拟账户独立</span></div>
+        host.innerHTML=`<div class="row mxHeader"><div><h1>合约模拟</h1><span class="hint">用 10,000 虚拟 USDT 体验杠杆如何放大盈亏。与普通模拟账户分开记账。</span></div>
         <div class="flex"><button class="link" id="mxDownload">导出账本 ↓</button><button class="outline" id="mxReset">重置本账户</button></div></div>
+        <details class="mxIntro box"><summary>怎么看合约模拟？<span>先看可用资金，再试着调杠杆</span></summary>
+          <div><section><b>1　看账户</b>钱包余额加上未平仓的盈亏，就是账户总值。可用保证金是还能用于新交易的金额，挂单预占是已为委托留出的资金。</section>
+          <section><b>2　选方向</b>开多时涨价获利，开空时跌价获利。拖动杠杆，先看价格变动 1% 对模拟盈亏的影响。确认前不会下单。</section>
+          <section><b>3　看风险</b>维持保证金是保持仓位所需的最低金额。低于它时系统会尝试强制平仓。你也可以在持仓卡片设置止盈、止损或手动平仓。</section></div>
+        </details>
         <div class="box mxTotals" id="mxTotals">正在读取独立账本…</div>
         <div class="mxGrid">
           <section class="box">
-            <div class="bar"><h2>模拟委托</h2><select id="mxPair" class="qaSelect" aria-label="合约">${$("symbol").innerHTML}</select></div>
+            <div class="bar"><h2>模拟下单</h2><select id="mxPair" class="qaSelect" aria-label="合约">${$("symbol").innerHTML}</select></div>
             <form class="mxPad" id="mxForm">
               <div class="mxInputs"><label>保证金模式<select id="mxMode"><option value="isolated">逐仓</option><option value="cross">全仓</option></select></label>
               <label>委托类型<select id="mxType"><option value="market">市价</option><option value="limit">限价</option><option value="stop">突破触发</option></select></label>
+              <div class="mxWide" id="mxModeHelp"></div>
               <label class="mxWide"><span class="row">杠杆倍数 <b id="mxLevOut">3×</b></span><input id="mxLev" type="range" min="1" max="20" value="3"></label>
               ${field("保证金 USDT","mxStake",100,1,100000,.01)}
               <label id="mxLimitWrap">委托限价<input id="mxPrice" type="number" min="0.00000001" step="any" required></label>
-              ${field("最少延迟 ms","mxDelay",0,0,5000,1)}
-              ${field("分批数","mxCount",1,1,5,1)}
+              ${field("下单延迟 · 毫秒","mxDelay",0,0,5000,1)}
+              ${field("分几批下单","mxCount",1,1,5,1)}
               ${field("批次间隔 秒","mxGap",5,1,180,1)}
               </div>
-              <div id="mxPreview"></div>
-              <div class="mxTrade"><button type="button" class="accent" disabled id="mxLong">模拟开多</button><button type="button" class="accent" disabled id="mxShort">模拟开空</button></div>
+              <div id="mxImpact"></div><div id="mxPreview"></div>
+              <div class="mxTrade"><button type="button" class="accent" disabled id="mxLong">模拟开多 · 看涨</button><button type="button" class="accent" disabled id="mxShort">模拟开空 · 看跌</button></div>
+              <div id="mxBlock"></div>
             </form>
           </section>
           <section class="box">

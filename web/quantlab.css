@@ -53,6 +53,27 @@
 #quantlabPage .qlHeat{display:inline-block;background:linear-gradient(90deg,#183c37 var(--qlFill),transparent 0);padding:0 6px;border-radius:3px;color:var(--mint);min-width:64px}
 #quantlabPage .qlChecks{display:grid;gap:10px;line-height:1.75}
 #quantlabPage .qlChecks span{margin-right:7px}
+#quantlabPage h1{margin:0 0 4px}
+#quantlabPage .qlNote,#quantlabPage small,#qlMeta,#qlStatus{font-size:13px;line-height:1.75}
+#quantlabPage .qlControls label{font-size:13px;min-width:102px}
+#quantlabPage .qlControls label:has(select){min-width:120px}
+#qlGuide{background:#0e1c23;border-color:#203840;margin-bottom:14px}
+#qlGuide summary{cursor:pointer;font-size:14px;color:var(--mint);font-weight:600;padding:13px 19px}
+#qlGuide summary span{margin-left:18px;color:#a8bec8;font-size:13px;font-weight:400}
+#qlGuide>div{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));padding:2px 20px 18px;gap:24px}
+#qlGuide section{color:#aebdcc;font-size:13px;line-height:1.8}
+#qlGuide b{display:block;color:var(--fg);font-weight:600;font-size:14px;margin-bottom:4px}
+#qlToggle{display:none}
+#qlPlain{margin-top:12px;color:#acbdcf}
+#qlAdvanced{margin-top:10px}
+#qlResults .qlExplain{background:linear-gradient(105deg,#112b2a,#101822 82%);border-radius:12px;border:1px solid #234346;padding:15px 20px;color:#b8cbdb;line-height:1.75}
+#qlResults .qlExplain strong{display:block;color:var(--fg);font-weight:600;font-size:16px;margin-bottom:3px}
+#quantlabPage .qlMetrics.box{background:#101821}
+#quantlabPage .qlBlock .bar h2{font-size:16px}
+#quantlabPage .qlScroll td:first-child{position:sticky;left:0;background:var(--panel)}
+#quantlabPage .qlScroll th:first-child{left:0;z-index:2}
+#quantlabPage .qlScroll tbody tr:hover td{background:#142434}
+#quantlabPage .qlScroll tbody tr:last-child td{border-bottom:0}
 @media(max-width:1050px){
     #quantlabPage .qlGrid{grid-template-columns:minmax(0,1fr)}
     #quantlabPage .qlMetrics{grid-template-columns:repeat(3,minmax(0,1fr));row-gap:16px}
@@ -60,6 +81,19 @@
     #quantlabPage .qlChart{max-width:850px}
 }
 @media(max-width:720px){
+    #qlGuide>div{grid-template-columns:1fr;padding:0 14px 14px;gap:10px}
+    #qlGuide summary{padding:12px 14px}
+    #qlGuide summary span{display:none}
+    #quantlabPage .qlTop{gap:10px;margin-bottom:12px}
+    #quantlabPage #qlTabs{max-width:100%;flex-wrap:wrap;padding-bottom:3px}
+    #quantlabPage #qlTabs button{padding:9px 6px;font-size:13px}
+    #qlToggle{display:flex;width:100%;min-height:42px;margin-bottom:10px}
+    #qlSettings.qlFolded{display:none}
+    #qlResults .qlExplain{padding:13px 15px}
+    #quantlabPage .qlScroll{scrollbar-width:thin}
+    #quantlabPage .qlScroll td:first-child{max-width:130px;overflow-wrap:anywhere;white-space:normal}
+    #quantlabPage .qlControls label:has(select),#quantlabPage .qlControls label{min-width:0}
+    #qlRun{width:100%;min-height:42px;flex-basis:100%}
     #quantlabPage .qlGrid.qlHalf{grid-template-columns:minmax(0,1fr)}
     #quantlabPage .qlPad,#quantlabPage .bar{padding:12px}
     #quantlabPage .qlControls{gap:8px}

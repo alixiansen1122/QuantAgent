@@ -2,6 +2,16 @@
 (()=>{
     const api="https://fapi.binance.com";
     const tabs={crypto:"合约与强平",pulse:"情绪与链上",calendar:"宏观日历",stocks:"A 股与美股"};
+    const lessons={
+        crypto:["先看市场有多少持仓，再看多空双方各占多少。","持仓量","表示还没平仓的合约规模。它增加，只说明未平仓数量在增长。","多空账户比","用做多账户数除以做空账户数。比值为 1 时，两边账户一样多。","资金费率与强平","资金费率用于计算多空双方定期结算的费用。强平是保证金不足时发生的强制平仓。"],
+        pulse:["看市场情绪和讨论热度，先核对统计范围。","恐慌与贪婪","读数靠近 0 表示恐慌，靠近 100 表示贪婪。","讨论情绪","词典只分析当前取到的英文样本。未匹配的词不会影响得分。","未确认转账","交易已经广播，尚未获得区块确认。金额可能包括转回给自己的找零。"],
+        calendar:["按币种和影响级别筛选，提前了解本周有哪些数据要公布。","预期","来源给出的市场预测，公布后实际结果可能不同。","前值","上一期公布的数据，可与本期预期对照。","影响级别","标示事件的重要程度。红色的“高”表示值得留意，与涨跌方向无关。"],
+        stocks:["选一只股票，看看按规则买卖和直接持有的历史差异。","前复权","把过去的价格调整到当前价格口径，减少分红、拆股带来的跳变。","基准","使用相同仓位直接买入并持有，作为简单的对照。","最大回撤","从某个历史高点到之后低点，账户价值最大的跌幅。回测只描述过去。"]
+    };
+    function teach(key){
+        const [text,...items]=lessons[key];
+        $("rdGuide").innerHTML=`<summary><b>怎么看</b><span>${text}</span></summary><div>${[0,2,4].map(i=>`<p><strong>${items[i]}</strong>${items[i+1]}</p>`).join("")}</div>`;
+    }
     const presets={sh600519:"贵州茅台",sz000001:"平安银行",sh600036:"招商银行",sz300750:"宁德时代","usAAPL.OQ":"Apple","usNVDA.OQ":"NVIDIA","usMSFT.OQ":"Microsoft","usKO.N":"Coca-Cola"};
     const calendarURL="https://nfs.faireconomy.media/ff_calendar_thisweek.json";
     const stamp=t=>timeStr(t).slice(0,16);
@@ -116,7 +126,8 @@
             fill("rdRatio",n,ratio,"Binance 账户比",async()=>{
                 const data=await records(ratio,"longShortRatio"),p=data.at(-1);
                 need(+p.longAccount>=0&&+p.longAccount<=1&&+p.shortAccount>=0&&+p.shortAccount<=1);
-                return stat("多空账户比",num(p.longShortRatio,4),stamp(p.timestamp))+
+                const direction=+p.longShortRatio>1?"做多账户较多":+p.longShortRatio<1?"做空账户较多":"多空账户持平";
+                return stat("多空账户比 · "+direction,num(p.longShortRatio,4),stamp(p.timestamp))+
                     chart(data.map(r=>+r.longShortRatio),data.map(r=>+r.timestamp),"#ad98ff")+
                     `<div class="rdRatio"><i style="width:${100*p.longAccount}%"></i></div>
                     <div class="rdRow"><span class="pos">多头 ${num(100*p.longAccount)}%</span><span class="neg">空头 ${num(100*p.shortAccount)}%</span></div>`+
@@ -125,7 +136,7 @@
             fill("rdFunding",n,funding,"Binance 资金费率",async()=>{
                 const data=await records(funding,"fundingRate"),p=data.at(-1);
                 const values=data.map(x=>+x.fundingRate*100),dates=data.map(x=>+x.fundingTime);
-                return stat("最近结算费率",signed(values.at(-1),5)+"%",stamp(p.fundingTime),sign(values.at(-1)))+
+                return stat("最近结算费率",signed(values.at(-1),5)+"%",stamp(p.fundingTime))+
                     chart(values,dates,"#efbf64")+`<div class="rdRow"><span>${data.length} 期算术合计</span>${WS.cell(sum(values,x=>x),5)}</div>`+
                     `<details><summary>查看最近 12 期</summary>${WS.table(["结算时刻","资金费率"],data.slice(-12).reverse().map(x=>[stamp(x.fundingTime),WS.cell(100*x.fundingRate,5)]))}</details>`+
                     note(funding,"Binance 资金费率","以实际结算记录为准，按结算序号排列。");
@@ -186,12 +197,12 @@
             need(posts.length);
             const score=100*sum(posts,p=>p[1])/posts.length;
             const times=posts.map(p=>p[0]);
-            return stat("正负样本差 / 样本总数",signed(score,1)+"%",`${posts.length} 条英文样本`,sign(score))+
+            return stat(score>0?"偏正面样本较多":score<0?"偏负面样本较多":"正负样本数量相同",signed(score,1)+"%",`${posts.length} 条英文样本`,sign(score))+
                 [1,0,-1].map((v,i)=>{
                     const count=posts.filter(p=>p[1]===v).length;
                     return `<div class="rdBar"><span>${["偏正面","中性或无匹配","偏负面"][i]}</span><div><i style="width:${count*100/posts.length}%;background:var(--${["mint","muted","rose"][i]})"></i></div><b>${count}</b></div>`;
                 }).join("")+`<small>${stamp(Math.min(...times))} — ${stamp(Math.max(...times))}</small>`+
-                note(url,label,"逐条统计英文词典中正负词数量，按差值符号归类。无法识别讽刺、否定或样本偏差。");
+                note(url,label,"分数为正负样本数量之差除以全部样本数。英文词典无法识别讽刺和否定。");
         });
         fill("rdChain",n,chain,"BlockCypher",async()=>{
             const rows=await fetchJSON(chain);
@@ -281,7 +292,7 @@
                        stat("扣费后收益率",signed(r.net)+"%",stratNames[params.kind],sign(r.net))+
                        WS.chart([r.curve.map(t=>+t[1]),r.curve.map(t=>+t[3])],labels)+
                        '<div class="rdRow"><b class="pos">━ 策略</b><b style="color:var(--purple)">━ 等仓位持有</b></div>',metric("初始 10,000"),"rdBlock")}</div>`+
-                    WS.panel("回测明细",`<div class="rdStats">${metricBox("基准收益",signed(r.matched)+"%")}${metricBox("最大回撤",num(r.draw)+"%")}${metricBox("往返交易",r.total+" 次")}${metricBox("模拟手续费",num(r.fees))}</div>`+
+                    WS.panel("回测明细",`<p class="rdCompare">在这段历史中，策略收益率${Math.abs(r.net-r.matched)<.005?"与直接持有基本持平":`比相同仓位直接持有${r.net>r.matched?"高":"低"} <b>${num(Math.abs(r.net-r.matched))}</b> 个百分点`}。</p><div class="rdStats">${metricBox("直接持有收益",signed(r.matched)+"%")}${metricBox("最大回撤",num(r.draw)+"%")}${metricBox("往返交易",r.total+" 次")}${metricBox("模拟手续费",num(r.fees))}</div>`+
                         (pnl.length?WS.table(["开仓日","平仓日","买价","卖价","费用","净损益","收益率"],pnl.reverse()):'<p class="hint">样本内无完整往返。</p>')+
                         `<div class="rdNote">最近 20 笔往返。按通用日线引擎模拟，未单独处理 T+1、涨跌停、停牌、整手限制、税费差异与汇率。前复权价格会随公司行动改变。仅用于研究。</div>`,
                         '<button id="rdSaveStock" class="rdLink">导出 JSON ↓</button>',"rdBlock");
@@ -299,6 +310,7 @@
         stop();
         const n=epoch;
         tab=key;controller=new AbortController();
+        teach(key);
         for(const b of document.querySelectorAll("#rdTabs button"))b.setAttribute("aria-pressed",String(b.dataset.rd===tab));
         ({crypto,pulse,calendar,stocks:stockPage})[tab](n);
     }
@@ -308,7 +320,7 @@
     window.openRadar=()=>{
         alive=openWorkspace("radar");
         $("radarPage").innerHTML=WS.head("市场雷达","公开数据 · 时间按 UTC+8 显示，股票使用当地交易日。",WS.button("rdRefresh","刷新数据"))+
-          `<div id="rdTabs">${Object.entries(tabs).map(([k,v])=>`<button data-rd="${k}">${v}</button>`).join("")}</div><div id="rdContent"></div>`;
+          `<div id="rdTabs">${Object.entries(tabs).map(([k,v])=>`<button data-rd="${k}">${v}</button>`).join("")}</div><details id="rdGuide"></details><div id="rdContent"></div>`;
         $("rdTabs").onclick=e=>{if(e.target.dataset.rd&&tab!==e.target.dataset.rd)show(e.target.dataset.rd)};
         $("rdRefresh").onclick=()=>show(tab);
         document.addEventListener("visibilitychange",visible);show(tab);

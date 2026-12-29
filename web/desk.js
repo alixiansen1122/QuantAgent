@@ -72,19 +72,21 @@
         }catch(e){if(isCurrent(seq))$("dEvents").textContent=e.message}
     }
     function home(){
-        $("deskBody").innerHTML=`<div class="box deskStats" id="deskStats"><div class="dPad hint">正在读取模拟账户…</div></div>
+        $("deskBody").innerHTML=`<div id="firstStudy"></div><div class="box deskStats" id="deskStats"><div class="dPad hint">正在读取模拟账户…</div></div>
+        <div class="seedNote">普通模拟账户首次打开会载入 BTC 历史交易样例。<button type="button" class="link" data-learn="示例持仓">为什么已有持仓？</button></div>
         <div class="dGrid"><section class="box dChart">
         <div class="bar"><div class="flex"><select id="dSymbol" class="qaSelect" aria-label="行情合约">${$("symbol").innerHTML}</select><span class="small">永续</span></div>
         <div id="dPeriod" class="periods">${periods.map(p=>`<button data-period="${p}">${p}</button>`).join("")}</div></div>
         <div id="dPrice" class="dPad"></div><div id="dPlot" aria-label="收盘价格走势"></div>
         <div class="row dLegend"><span id="dMark">等待行情</span><button class="link" data-go="market">查看盘口 →</button></div></section>
-        ${block(ico("spark")+" 自主研究",`<p class="hint">描述想验证的策略。系统会筛选候选，用最后 30% 的数据验证，再检查交易成本和相关消息。</p>
+        ${block(ico("spark")+" 自主研究",`<p class="hint">用一句话描述你的想法。系统会先挑选策略，再用留出的 30% 历史行情检验效果。</p>
         <textarea id="dQuestion" maxlength="480" aria-label="研究任务">${esc(researchText)}</textarea>
         <div class="row dExamples"><button class="link" id="dExample">换个研究示例</button><button id="dModel" data-go="settings">${esc(modelName())}</button></div>
-        <div class="wsLaunch"><button id="dStart" class="accent">${ico("spark")} 开始研究</button><button class="outline" data-go="flow">投研工作流 →</button></div><p class="hint" id="dStep" role="status">只做历史检验，不会启动模拟交易。</p>`,`<button class="link" data-go="discover">研究记录 →</button>`)}
+        <div class="wsLaunch"><button id="dStart" class="accent">${ico("spark")} 开始研究</button><button class="outline" data-go="flow">分步研究 →</button></div><p class="hint" id="dStep" role="status">只检验历史数据，不会下单。</p>`,`<button class="link" data-go="discover">研究记录 →</button>`)}
         ${block("最新决策",`<div id="dRecent">正在加载…</div>`,`<button data-go="memory" class="link">全部记录 →</button>`)}
         ${block("研究工具",`<div class="dLinks">${chip("策略回测","line","test")}${chip("多空评审","layers","debate")}${chip("新闻关联","file","news")}${chip("风险中心","activity","risk")}${chip("投研团队","spark","team")}${chip("Agent 监控","gear","monitor")}</div>`)}
         </div>`;
+        window.showFirstStudy?.();
         $("dSymbol").value=symbol;
         $("dSymbol").onchange=()=>{symbol=$("symbol").value=$("dSymbol").value;switchChart();updateDeskChart()};
         $("dPeriod").onclick=e=>{if(e.target.dataset.period){period=e.target.dataset.period;switchChart();updateDeskChart()}};
@@ -106,10 +108,10 @@
             if(!isCurrent(seq))return;
             const tile=(name,value,desc,dest)=>`<button data-go="${dest}"><small>${name}</small><strong>${value}</strong><small>${desc}</small></button>`;
             $("deskStats").innerHTML=(data.equity==null?tile("模拟余额 · USDT",money(data.wallet),"缺少报价，权益待更新","paper"):
-                tile("模拟权益 · USDT",money(data.equity),`可用 ${money(data.available)}`,"paper"))+
-                tile("模拟持仓",`${data.positions} <em>个合约</em>`,`待成交 ${data.openOrders} 笔`,"paper")+
-                tile("运行中策略",`${data.active} <em>/ ${data.count}</em>`,`风控停止 ${data.halted} 个`,"arena")+
-                tile("竞技场总敞口",`${num(data.exposure,1)}%`,`总权益 ${money(data.arenaEquity)} USDT`,"arena");
+                tile("模拟账户净值（USDT）",money(data.equity),`可用资金 ${money(data.available)}`,"paper"))+
+                tile("当前持仓",`${data.positions} <em>个合约</em>`,`待成交 ${data.openOrders} 笔`,"paper")+
+                tile("运行中的策略",`${data.active} <em>/ ${data.count}</em>`,`风控已暂停 ${data.halted} 个`,"arena")+
+                tile("竞技场总敞口",`${num(data.exposure,1)}%`,data.count?`总净值 ${money(data.arenaEquity)} USDT`:"还没有策略账户","arena");
             $("dRecent").innerHTML=events(data.events);
             $("dModel").textContent=modelName();
         }catch(e){

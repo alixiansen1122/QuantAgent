@@ -123,3 +123,14 @@ class WorkspaceTests(unittest.TestCase):
         self.assertNotIn("proof",data)
         self.assertTrue(data["tools"])
         self.assertLess(data["end"],data["finished"])
+
+    def test_intro_example_matches_the_recorded_decision(self):
+        case=json.loads((server.WEB/"case.json").read_text(encoding="utf8"))
+        self.assertEqual(case["choice"]["symbol"],"ETHUSDT")
+        self.assertEqual(case["choice"]["kind"],"ma")
+        self.assertGreater(case["full"]["net"],0)
+        self.assertLess(case["validation"]["net"],case["validation"]["matched"])
+        self.assertLess(case["validation"]["net"],0)
+        self.assertLess(case["stress"]["net"],case["validation"]["net"])
+        self.assertFalse(case["eligible"])
+        self.assertEqual(case["verdict"],"暂缓自动模拟")

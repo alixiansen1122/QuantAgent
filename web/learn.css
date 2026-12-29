@@ -1,0 +1,182 @@
+/* Shared reading layout. Home and the recorded example keep their own controls. */
+:root{--muted:#a3b2c5;--panel:#101923;--edge:#253341;--fg:#eef4fa;--bg:#090f16}
+.top .actions{gap:14px}
+.top .actions #learnNav{color:#a9efdb;font-size:13px;border-radius:7px;padding:7px 9px;background:#14302c}
+.top .actions #learnNav:hover{background:#1a413a}
+#profileBtn{background:#15202d;padding:7px 14px}
+.top .quiet{font-weight:450}
+.top .actions .small{font-size:12px}
+.wsLinks button{font-size:14px;color:#b4c1d2}
+.wsLinks :is(#accountNav,#paperNav)::before{content:"";width:1px;height:15px;background:var(--edge);margin-right:clamp(6px,1.3vw,23px)}
+#showcaseNav{background:#14352f}
+#demoNote{display:flex;gap:7px;align-items:center;flex-wrap:wrap;font-size:12px;line-height:1.65;margin-bottom:15px}
+#demoNote b{padding:2px 8px;background:#102a28;border-radius:4px;font-weight:500;margin:0}
+#sourceLabel{margin-left:auto}
+main.shell{padding-top:15px}
+.deskTop{margin:0 0 14px}
+#deskTabs{gap:5px}
+#deskPage .hint,.dLegend,#deskPage .deskStats small,.dEvent p{font-size:13px;line-height:1.7}
+#deskPage .hint{color:#afbdce}
+#deskPage .deskStats{min-height:105px;padding:15px 0;background:#101923}
+.deskStats strong{font-size:clamp(21px,1.8vw,28px);font-variant-numeric:tabular-nums;margin:4px 0}
+.deskStats button:first-child strong{color:#77e5c6}
+.deskStats button:hover strong{color:var(--mint)}
+.deskStats button+button{border-color:var(--edge)}
+.seedNote{color:var(--muted);font-size:12px;line-height:1.7;margin:-6px 0 13px 2px}
+.seedNote button{font-size:inherit;color:var(--mint)}
+#dQuestion{margin-top:10px;line-height:1.8}
+#dQuestion:focus,#learnQuery:focus{outline:none}
+#dQuestion:focus,.learnFilter label:focus-within{border-color:var(--mint);box-shadow:0 0 0 3px #52e1b31a}
+.deskJump,.dScroll table{font-size:14px}
+.dScroll :is(th,td){padding:11px 10px}
+.dScroll tbody tr:hover{background:#1b2935}
+.wsNote{background:#131f2b}
+#dPrice small{font-size:13px}
+#dPrice>span{font-family:var(--mono)}
+.wsPanel .hint,.wsPad p{line-height:1.8}
+.wsChain button{gap:6px;padding:13px 15px}
+.wsChain .wsFocus{box-shadow:0 0 0 2px #53e8bd12}
+.wsChain .wsFocus strong{color:var(--mint)}
+.wsChain small{color:#afbed0}
+.wsChain .wsIdle span,.wsChain .wsIdle small{color:#96a6bc}
+.wsChain button:hover{border-color:#678295}
+.wsChain button.wsFocus:hover{border-color:var(--mint)}
+.wsHero{padding:20px 23px}
+.wsHero h2{font-size:23px}
+#caseNodes .wsNote,#wfTrace .wsNote{margin-top:10px}
+#caseNodes .wsPanel .bar span{overflow-wrap:anywhere}
+.stepReading{font-size:14px;color:#c8d9e6;border-left:2px solid #4ecaa7;padding:5px 12px;margin:0 0 14px;line-height:1.8}
+.stepReading button{color:var(--mint);font-size:13px;margin-left:.8em;text-decoration:underline;text-underline-offset:4px}
+#caseNodes .wsPad>.stepReading+p{color:#edf6ff}
+.startHere{position:relative;border:1px solid #234344;border-radius:15px;background:radial-gradient(ellipse at 10% 0%,#16524955,transparent 62%),linear-gradient(106deg,#0e2226,#111d2a 82%);display:grid;grid-template-columns:minmax(0,1.4fr) minmax(300px,1fr);align-items:center;gap:clamp(26px,4.5vw,80px);margin-bottom:16px;padding:20px clamp(18px,2vw,32px)}
+.introLabel,.introActions,.introRow,.introCaption,.learnHead,.learnHead h2,.learnFoot,.learnFilter label,#learnGroups{display:flex;align-items:center;gap:9px}
+.introLabel{color:var(--mint);font-size:13px;font-weight:600}
+.introLabel span{color:#afc4ce;font-weight:400;border-left:1px solid #375259;padding-left:11px;margin-left:2px}
+.introLeft h2{font-size:clamp(19px,1.64vw,25px);line-height:1.4;margin:6px 0;color:#f3f9fd;letter-spacing:.01em;text-wrap:balance}
+.introLeft p{font-size:14px;color:#bbced8;line-height:1.65}
+.introActions{gap:12px;margin-top:15px}
+.introActions .accent,.introActions .outline{padding:8px 16px;font-size:14px}
+.introActions .outline{background:#0c2125a8;border-color:#385354}
+#introToggle{position:absolute;top:12px;right:17px;padding:4px;color:var(--muted);font-size:12px}
+#introToggle:hover,.introCaption button:hover{color:#fff}
+#introChart{padding:5px 6% 5px 0;min-width:0}
+.introCaption{padding-right:34px;justify-content:space-between;color:#c8d6e3;font-size:14px;font-weight:550;margin:0 0 10px}
+.introCaption button{font-size:13px;color:var(--mint);font-weight:400}
+.introRow{font-size:13px;color:#b6c6d6;gap:12px;line-height:2.35}
+.introRow>span{width:68px}
+.introRow b{font:600 15px var(--mono);width:64px;text-align:right}
+.introRow:has(.positive) b{color:var(--mint)}
+.introRow:has(.negative) b{color:var(--rose)}
+.introBase{position:relative;height:10px;flex:1;background:#23344377;border-radius:3px}
+.introBase:after{content:"";width:1px;position:absolute;left:50%;top:-10px;bottom:-10px;background:#658291}
+.introBase i{position:absolute;height:100%}
+.introBase .positive{left:50%;background:#58dcb4;border-radius:0 3px 3px 0}
+.introBase .negative{right:50%;background:#fa8193;border-radius:3px 0 0 3px}
+.isCompact .startHere{display:flex;padding:10px 15px;border-radius:9px}
+.isCompact :is(.introLeft h2,.introLeft p,.introActions,#introChart){display:none}
+.isCompact #introToggle{top:50%;transform:translateY(-50%);color:var(--mint)}
+#learnDialog{width:min(660px,94vw);height:min(710px,89dvh);max-height:90dvh;overflow:hidden;border-color:#354756}
+#learnDialog[open]{display:flex;flex-direction:column}
+.learnHead,.learnFoot{justify-content:space-between;padding:15px 22px}
+.learnHead h2{font-size:18px}
+.learnHead h2 svg{color:var(--mint);width:21px;height:21px}
+.learnFilter{padding:0 22px 12px;border-bottom:1px solid var(--edge)}
+.learnFilter label{border-radius:9px;background:#0b131d;border:1px solid #344556;padding:10px 14px;color:var(--muted)}
+#learnQuery{flex:1;min-width:0;background:none;border:0;font-size:16px;color:var(--fg);appearance:none}
+#learnQuery::placeholder{color:#94a4b8}
+#learnGroups{gap:4px;flex-wrap:wrap;margin-top:12px}
+#learnGroups button{padding:7px 11px;font-size:14px;color:#b2c3d8}
+#learnGroups button[aria-pressed=true]{background:#153833;color:var(--mint)}
+#learnList{flex:1;min-height:0;overflow-y:auto;overscroll-behavior:contain;padding:0 22px;scrollbar-color:#475b70 transparent}
+#learnList article{padding:15px 0}
+#learnList article+article{border-top:1px solid var(--edge)}
+#learnList h3{font-size:16px;line-height:1.6;margin-bottom:4px}
+#learnList p{color:#b9c8d8;font-size:15px;line-height:1.8}
+.noMatch{padding-block:26px}
+.learnFoot{border-top:1px solid var(--edge);font-size:13px;color:var(--muted)}
+body:has(#learnDialog[open]){overflow:hidden}
+@media(min-width:1041px) and (max-width:1430px){
+.top .actions{gap:9px}
+.top nav{gap:clamp(10px,1.2vw,17px)}
+.top{gap:18px}
+.top .quiet span{display:none}
+}
+@media(max-width:1120px){
+.top .actions{gap:6px}
+.top .actions .small{display:none}
+.top .actions button{padding:7px}
+}
+@media(max-width:1040px){
+.top nav{justify-content:space-between;gap:8px}
+.top .actions button,.top .actions #learnNav{min-height:35px}
+.wsLinks{gap:18px}
+.wsLinks button{font-size:13px}
+.wsLinks :is(#accountNav,#paperNav)::before{display:none}
+.introCaption{margin-top:12px}
+.startHere{grid-template-columns:1.2fr 1fr;gap:25px}
+#introChart{padding:0}
+.dGrid:not(.dEqual)>.dBox:nth-child(2){order:-1}
+}
+@media(max-width:790px){
+header .subTop{display:none}
+header .top nav{overflow:visible;height:43px}
+header .top nav button{padding:3px 3px 0}
+#demoNote{display:block;margin:0 0 12px;font-size:12px}
+#demoNote #sourceLabel{display:block;color:#b3c4d3}
+.top .actions #connect{display:none}
+.startHere{display:block;padding:16px}
+.introLeft h2{font-size:19px}
+.introLeft p{font-size:13px}
+.introActions .accent,.introActions .outline{flex:1;padding:8px 7px;font-size:13px}
+.introActions{gap:8px;margin-top:12px}
+.introCaption{padding-right:0;border-top:1px solid #2b434d;padding-top:10px;font-size:13px;margin:12px 0 3px}
+.introRow{line-height:2.1}
+.introRow b{font-size:14px}
+.introRow>span{font-size:12px}
+#introToggle{top:11px;right:13px}
+.wsHero{padding:15px}
+.wsHero h2{font-size:20px}
+.wsChain button{padding:9px 4px}
+.wsChain{gap:6px}
+#deskPage .deskStats{padding:13px 0;row-gap:14px}
+#deskPage .deskStats small{font-size:12px}
+#deskPage .deskStats strong{font-size:20px;letter-spacing:-.5px;margin:2px 0}
+#deskPage .deskStats em{font-size:12px}
+.deskTop{margin-bottom:12px}
+#deskTabs button{font-size:13px;padding:6px 7px}
+#dQuestion{font-size:15px;min-height:92px}
+#learnGroups button{padding:7px 8px;font-size:13px}
+.learnHead,.learnFoot{padding:12px 15px}
+.learnFilter{padding:0 15px 10px}
+#learnList{padding:0 15px}
+}
+@media(max-width:485px){
+header .top nav :is(#quantlabNav,#radarNav){display:none}
+header .top nav{gap:4px}
+header .top nav button{font-size:14px}
+.top .actions button,.top .actions #learnNav{padding:6px}
+.top .actions{gap:2px}
+.top .actions #learnNav{font-size:12px}
+.top .brand{font-size:17px}
+.top .brand img{width:24px;margin-right:5px}
+#profileBtn{max-width:58px;padding:6px 9px}
+#learnNav i{display:none}
+#dPeriod{gap:2px}
+#dPeriod button{padding:6px}
+.deskStats button{min-width:0}
+#deskPage #dPrice>small{font-size:11px}
+#learnGroups button{flex:auto}
+#learnGroups{display:grid;grid-template-columns:1fr 1fr 1fr}
+}
+@media(max-width:370px){
+.top .actions #settings{display:none}
+.top .brand{font-size:15px}
+#deskPage .deskStats strong{font-size:17px}
+#deskPage .deskStats small{font-size:11px}
+.deskTop{gap:4px}
+#deskTabs{gap:1px}
+#deskTabs button{font-size:12px;padding:6px 4px}
+.deskTop h1{font-size:17px}
+.isCompact .introLabel span{display:none}
+}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{scroll-behavior:auto!important;transition:none!important;animation:none!important}}

@@ -26,33 +26,75 @@
     const rowInputs = (key,names)=>`<div class="qlControls">${names.map((label,j)=>input(key+j,label,0,100,p[key][j])).join("")}<b id="ql${key}"></b></div>`;
     const summary = q=>`${boosters[q.booster]||boosters.builtin} · ${q.period} × ${q.count} · ${policies[q.policy]}${q.policy==="clock"?` / ${q.every} 根`:q.policy==="band"?` / ${q.band} 个百分点`:""} · 仓位 ${q.exposure}% · 回撤 ${q.drawLimit}%`;
     const empty = t=>`<p class="qlNote qlEmpty">${t}</p>`;
+    const explain=(title,copy)=>`<aside class="qlExplain"><strong>${title}</strong><div>${copy}</div></aside>`;
+    const guide={
+        portfolio:[
+            ["先看最终盈亏","系统用前 70% 的行情学习，再用剩下 30% 检验。后面这段叫留出期，下面的结果主要看这段。"],
+            ["再看能否跑赢基准","基准把钱平均分到六个合约上，一直持有。组合跑赢基准也可能亏钱，两项收益都要看。"],
+            ["最后看风险","最大回撤是从阶段高点到之后低点跌得最深的一次。压力收益显示交易成本提高后还剩多少收益。"]
+        ],
+        factors:[
+            ["因子是什么","给不同合约打分的依据。例如动量看过去一段时间的涨跌，低波动因子偏向波动小的合约。"],
+            ["IC 怎么看","用相关系数描述得分与随后涨跌的关系。正值表示高分合约往往表现更好，接近零时关系较弱。ICIR 还考虑这种关系的稳定性。"],
+            ["高减低是什么","按得分分成三组，比较高分组和低分组之后的平均收益。数值为负表示这段时间高分组表现更差。"]
+        ],
+        audit:[
+            ["钱从哪里赚来","拆开市场整体涨跌、投入多少资金、挑选哪些合约以及交易成本对盈亏的影响。"],
+            ["预测准不准","MAE 是平均绝对误差，越小越好。把模型与每次都猜不涨不跌的简单做法比较。"],
+            ["什么是过拟合","如果策略在学过的历史行情里表现很好，换一段没见过的行情却变差，它可能只记住了旧数据里的巧合。"]
+        ],
+        versions:[
+            ["保存参数","运行实验后给报告命名，保存当时的策略设置和结果。"],
+            ["更改一项","比如只改调仓间隔，再运行一次。一次只改一项，更容易判断影响。"],
+            ["公平对比","选择同区间对比，让新旧设置使用相同的历史行情，再比较收益和回撤。"]
+        ],
+        forward:[
+            ["独立虚拟账户","这里按新到达的行情运行，使用单独的模拟资金，不会向交易所发送订单。"],
+            ["启动前","用最新行情运行实验。检查回撤和压力测试，再决定是否确认启动。"],
+            ["启动后","实际权重表示当前资金分配，目标权重表示策略希望达到的比例。行情中断时无法成交，停止后保留最后快照。"]
+        ]
+    };
+    function showGuide(key){
+        const el=$("qlGuide");
+        el.innerHTML=`<summary>怎么看${tabs[key]}？<span>${guide[key].map(([k])=>k).join("　·　")}</span></summary>
+          <div>${guide[key].map(([k,v],i)=>`<section><b>${i+1}　${k}</b>${v}</section>`).join("")}</div>`;
+    }
     const status = (t,problem=false)=>{
         if(!$("qlStatus"))return;
         $("qlStatus").classList.toggle("warn",problem);
         $("qlStatus").textContent=t;
     };
 
+    function setOptions(show){
+        $("qlSettings").classList.toggle("qlFolded",!show);
+        $("qlToggle").setAttribute("aria-expanded",String(show));
+        $("qlToggle").textContent=show?"收起实验参数 ↑":"调整参数并重新运行 ↓";
+    }
     function controls(){
         $("qlSettings").innerHTML=`<form class="box qlPad" id="qlForm">
             <div class="qlControls">
-            ${select("period","K 线周期",Object.fromEntries(periods.map(k=>[k,k])))}${input("count","每合约根数",180,1000)}
+            ${select("period","每根 K 线时长",Object.fromEntries(periods.map(k=>[k,k.replace("m"," 分钟").replace("h"," 小时").replace("d"," 天")])))}${input("count","每个合约的根数",180,1000)}
             ${select("booster","训练引擎",boosters)}
             ${select("policy","调仓方式",policies)}${input("every","间隔 / 根",1,120)}${input("band","偏离 / 百分点",1,50)}
             ${input("exposure","仓位上限 %",1,100)}${input("drawLimit","回撤限制 %",1,80)}
             <button class="accent" id="qlRun" type="submit">${ico("activity")} 运行实验</button></div>
-            <details id="qlAdvanced"><summary>因子、策略与成本参数</summary>
+            <div class="qlNote" id="qlPlain"></div>
+            <details id="qlAdvanced"><summary>进阶设置 · 选币依据、资金分配和交易成本</summary>
               <h3>选币因子权重 %</h3>${rowInputs("factors",factorNames)}
               ${note("费率因子使用每根 K 线收盘前 12 小时内最近已结算的费率。缺少覆盖时请降为 0。")}
               <h3>策略资金分配 %</h3>${rowInputs("mix",strategyNames)}
               <div class="qlControls">${input("top","多因子与模型入选数",1,6)}${input("fee","单边手续费 bp",0,100)}${input("slip","单边滑点 bp",0,100)}
               <button type="button" class="link" id="qlReset">恢复默认</button></div>
-              ${note("六个合约共享 10,000 虚拟 USDT，只做多。策略未发出信号时相应预算保留为现金。调仓时先卖后买，资金不足时按比例缩减。")}
+              ${note("1 bp 等于 0.01%。滑点表示实际成交价与参考价的差异。六个合约共享 10,000 虚拟 USDT，只做多。未发出信号的预算留作现金，调仓时先卖后买。")}
             </details></form>`;
         const form=$("qlForm");
         const update=()=>{
             const mode=form.elements.policy.value;
             form.elements.band.parentElement.hidden=mode!=="band";
             form.elements.every.parentElement.hidden=mode!=="clock";
+            const n=+form.elements.count.value,cut=Math.floor(n*.7);
+            const rule=mode==="clock"?`每 ${+form.elements.every.value} 根检查一次调仓机会`:mode==="signal"?"目标比例变化时调仓":`比例偏离目标达到 ${+form.elements.band.value} 个百分点时调仓`;
+            $("qlPlain").textContent=`前 ${cut} 根用于训练，后 ${n-cut} 根用于检验。${rule}，目标总投入最多占账户的 ${+form.elements.exposure.value}%。`;
             for(const key of ["mix","factors"]){
                 const sum=p[key].reduce((acc,_,i)=>acc+Number(form.elements[key+i].value),0);
                 $("ql"+key).textContent="合计 "+sum+"%";
@@ -128,6 +170,7 @@
             if(!present(id))return;
             result=data;
             comparison=null;dirty=false;
+            if(matchMedia("(max-width:720px)").matches)setOptions(false);
             render("portfolio");
             status(data.fresh?"已完成 · UTC+8 · 仅使用已收盘数据":"历史样本 · 仅供研究，不允许启动组合模拟。",!data.fresh);
         });
@@ -156,15 +199,20 @@
 
     function portfolio(r){
         const s=r.stats;
-        const metrics=`<div class="qlMetrics box">${stat("留出期净收益",tinted(s.net))}${stat("等权持有",tinted(s.baseline))}${stat("最大回撤",pct(s.dd))}${stat("压力收益",tinted(s.stress))}${stat("调仓批次",s.batches)}${stat("成本 · USDT",num(s.fees+s.slippage))}</div>`;
-        const line=block("样本外权益 · USDT",lineChart(r.curve)+note("组合采用前一根收盘信号，在下一根开盘价上计入滑点及手续费。基准为初始等权买入后持有，不扣费用。期末按收盘价估值，不强制卖出，均未计资金费。"),'<div class="qlKeys"><span class="pos">━ 组合</span><span>━ 基准</span></div>');
-        const ranks=block("最新横截面",table(["合约","得分","状态","目标权重"],r.ranking.map(a=>
+        const diff=s.net-s.baseline;
+        const compare=Math.abs(diff)<.005?"与平均买入并持有的收益率基本相同":`比平均买入并持有${diff>0?"高":"低"} ${num(Math.abs(diff))} 个百分点`;
+        const reading=explain(`拿 10,000 虚拟 USDT 做历史检验，最后为 ${num(s.equity)} USDT`,
+            `这段行情中，组合收益率${compare}。从高点到低点，最多跌过 ${pct(s.dd)}。`+
+            (s.halted?"触发回撤限制后，系统已停止继续买入。":`提高交易成本再算一次，收益率为 ${tinted(s.stress)}。`));
+        const metrics=`<div class="qlMetrics box">${stat("留出期净收益",tinted(s.net))}${stat("等权持有 · 基准",tinted(s.baseline))}${stat("最大回撤",pct(s.dd))}${stat("成本提高后收益",tinted(s.stress))}${stat("调仓批次",s.batches)}${stat("成本 · USDT",num(s.fees+s.slippage))}</div>`;
+        const line=block("账户总值变化 · USDT",lineChart(r.curve)+note("根据上一根 K 线收盘时的信号，在下一根开盘时模拟成交，计入价格偏差和手续费。基准为平均买入后持有，不扣费用。期末按收盘价估值，不强制卖出，两者均未计资金费。"),'<div class="qlKeys"><span class="pos">━ 组合</span><span>━ 基准</span></div>');
+        const ranks=block("六个合约的最新排名",table(["合约","得分","状态","目标权重"],r.ranking.map(a=>
             [a.symbol.slice(0,-4),`<b class="qlHeat" style="--qlFill:${a.score}%">${num(a.score,1)}</b>`,esc(a.regime),pct(a.weight)]))
             +note("按因子综合分排序。目标权重来自全部策略，实际调仓受规则约束。"),'<button class="link" data-ql="factors">因子详情 ↗</button>');
         const sleeves=block("策略独立表现",table(["策略","分配","净收益","等权持有","回撤","调仓","成交笔数","状态"],r.sleeves.map((a,i)=>
             [a.name,pct(r.p.mix[i],0),tinted(a.net),tinted(a.baseline),pct(a.dd),a.batches,a.fills,a.halted?"熔断":"正常"]))
             +note("每行独立使用相同初始本金、仓位上限、成本和时间窗口，可直接比较。组合会合并同合约的交易，故各行加权收益与组合收益可能不同。"));
-        return metrics+`<div class="qlGrid">${line}${ranks}</div>`+sleeves+
+        return reading+metrics+`<div class="qlGrid">${line}${ranks}</div>`+sleeves+
             block("留出期调仓明细",orders(r.orders),`<small>最近 ${r.orders.length} / ${s.fills} 笔</small>`);
     }
 
@@ -182,7 +230,9 @@
         const groups=block("三组分层 · 每期平均收益",table(["因子","低分组","中分组","高分组","高减低"],r.factors.map(a=>
             [a.name,...a.groups.map(x=>tinted(x,4)),tinted(a.n?a.groups[2]-a.groups[0]:null,4)]))+
             note("每组两个合约，同分跨组时按同分组均值计算。只用于描述一期收益差，未扣费。样本只有六个合约，远期收益窗口存在重叠。"));
-        return score+ic+groups;
+        const top=r.ranking[0];
+        return explain(`这次得分最高为 ${num(top.score,1)} 分`,
+            `${r.ranking.filter(a=>a.score===top.score).map(a=>esc(a.symbol)).join("、")} 在选币评分中排第一。得分是六个合约的相对排名，目标权重还要结合其他策略。评分不能当作上涨概率。`)+score+ic+groups;
     }
 
     function audit(r){
@@ -201,7 +251,10 @@
             <p>训练期净收益 ${tinted(r.stats.train)}，留出期 ${tinted(r.stats.net)}。压力测试仅改变成交成本，费用翻倍，滑点翻倍后加 1 bp。</p>
             ${r.alerts.map(a=>`<p class="warn">${esc(a)}</p>`).join("")||"<p>未触发预设诊断阈值。</p>"}</div>`+
             note("训练段模型收益包含拟合数据，只作诊断。两段长度不同，重复调参会污染留出样本，截断试验无法排除全部偏差。"));
-        return `<div class="qlGrid qlHalf">${attr}${phases}</div>`+model+checks;
+        const better=m.mae<m.zeroMae;
+        return explain(better?"模型在检验期的平均误差更小":"模型在检验期未能降低平均误差",
+            `模型预测与实际涨跌幅平均相差 ${num(m.mae,4)} 个百分点，每次都猜涨跌为零则相差 ${num(m.zeroMae,4)} 个百分点。预测误差和交易盈亏要分开看。`)+
+            `<div class="qlGrid qlHalf">${attr}${phases}</div>`+model+checks;
     }
 
     function versions(){
@@ -247,6 +300,7 @@
 
     function render(next=tab){
         tab=next;
+        showGuide(next);
         const r=result;
         $("qlTabs").innerHTML=Object.entries(tabs).map(([k,v])=>`<button class="${k===next?"active":""}" data-ql="${k}">${v}</button>`).join("");
         $("qlMeta").innerHTML=r?`<span>${summary(r.p)} · 留出期 ${when(r.start)} 至 ${when(r.end)}</span>
@@ -307,6 +361,7 @@
         }
         if(btn.dataset.loadV){
             p={...initial,...records.versions.find(v=>v.version===+btn.dataset.loadV).p};
+            setOptions(true);
             controls();$("qlAdvanced").open=true;dirty=true;
             status("已载入新参数，点击运行实验更新报告。",true);
             return $("qlForm").scrollIntoView({block:"center"});
@@ -344,9 +399,13 @@
         window.openWorkspace("quantlab");
         const id=++page;
         root.hidden=false;
-        root.innerHTML=`<div class="qlTop"><h1>量化实验室</h1><div class="periods" id="qlTabs"></div></div>
+        root.innerHTML=`<div class="qlTop"><div><h1>量化实验室</h1><span class="qlNote">用同一段历史行情，比较四种策略如何分配模拟资金。</span></div><div class="periods" id="qlTabs"></div></div>
+            <details id="qlGuide" class="box"></details>
+            <button class="outline" id="qlToggle" aria-controls="qlSettings"></button>
             <div id="qlSettings"></div><div id="qlStatus" role="status"></div>
             <div id="qlMeta" class="row"></div><div id="qlResults"></div>`;
+        $("qlToggle").onclick=()=>setOptions($("qlSettings").classList.contains("qlFolded"));
+        setOptions(dirty||!matchMedia("(max-width:720px)").matches);
         controls();render();
         clearInterval(timer);
         timer=setInterval(()=>{if(present(id)&&running&&!document.hidden&&!busy)step()},25000);

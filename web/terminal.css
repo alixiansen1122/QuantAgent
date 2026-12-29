@@ -180,3 +180,68 @@
     #terminalPage .qtPairRow svg { width: 84px }
     .qtTrade,.qtDist { font-size: 13px }
 }
+.qtIntro,.qtGuide summary,.qtIntro div,.qtOHLC {display:flex;align-items:center;gap:14px;flex-wrap:wrap}
+.qtIntro {margin:0 0 13px}
+.qtIntro h1 {font-size:23px;letter-spacing:.5px}
+.qtIntro span {color:#b1c1d3;font-size:14px}
+.qtIntro div {margin-left:auto}
+.qtIntro b {font-size:14px;font-weight:500}
+.qtGuide {margin-bottom:13px;border:1px solid #26453f;border-radius:11px;background:#10221f}
+.qtGuide summary {padding:11px 15px;color:var(--mint);font-size:14px;font-weight:600;list-style:none}
+.qtGuide summary::-webkit-details-marker {display:none}
+.qtGuide summary span {font-weight:400;color:#bbd4ca;font-size:13px}
+.qtGuide summary::after {content:"展开 ＋";margin-left:auto;font-size:13px}
+.qtGuide[open] summary::after {content:"收起 −"}
+.qtLessons {display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px;padding:4px 16px 12px}
+.qtLessons p,.qtExplain {line-height:1.75;color:#b3c5d7;font-size:14px}
+.qtLessons b {display:block;color:var(--fg);margin-bottom:4px}
+.qtExplain {padding:8px 15px;border-top:1px solid var(--edge);font-size:13px}
+#qtHint {background:#121d2a}
+#qtHint b {font-family:var(--mono);color:#a5c4ff}
+#terminalPage small {font-size:12px}
+#terminalPage button:not(.accent,.outline) {font-size:13px}
+#terminalPage .qtBar button {min-height:30px}
+#qtTop #qtLast strong {font-size:25px}
+#qtTop #qtLast small {display:inline;font-size:12px}
+#qtLast>div {font-size:13px;font-weight:600}
+#qtMetrics b {font-size:14px}
+.qtHead h3 {font-size:15px}
+.qtLegend {gap:5px 13px;font-size:13px;min-height:58px;padding:10px 14px}
+.qtLegend span {font-size:12px}
+.qtLegend .qtOHLC {gap:4px 13px;color:var(--muted)}
+.qtOHLC b:not(.pos,.neg) {color:var(--fg)}
+.qtCaption,.qtTrade,.qtDist {font-size:13px}
+#terminalPage .qtPairRow [data-pair] small,#qtNotices {font-size:12px}
+.qtTrade {font-variant-numeric:tabular-nums}
+.qtPairRow svg {min-width:24px;flex-shrink:1}
+#qtBook .qtCaption,#qtTape .qtCaption,#qtFlow .qtCaption {padding:12px}
+@media(min-width:1181px) and (max-width:1370px){
+    .qtHead {padding:9px 10px;gap:6px}
+    .qtTrade {font-size:12px}
+    #terminalPage .qtHead small {font-size:11px}
+    .qtIntro h1 {font-size:21px}
+}
+@media(max-width:700px){
+    .qtIntro {gap:3px 6px}
+    .qtIntro h1 {font-size:20px}
+    .qtIntro span {order:3;width:100%;font-size:13px}
+    .qtIntro b {font-size:13px}
+    .qtLessons {grid-template-columns:1fr;gap:8px}
+    .qtGuide summary {gap:4px 8px;padding:9px 12px}
+    .qtGuide summary span {order:3;width:100%}
+    #qtTop #qtLast strong {font-size:20px}
+    #qtMetrics b {font-size:13px}
+    #terminalPage small {font-size:12px}
+    .qtLegend {font-size:12px;gap:3px 10px;padding:8px 10px}
+    .qtLegend .qtOHLC {display:grid;grid-template-columns:1fr 1fr;gap:2px 10px;width:100%}
+    .qtBar {padding:7px 9px}
+    .qtBar>div {gap:3px}
+    #terminalPage .qtBar button:not(.qtLink) {padding:6px 8px}
+    #qtPeriods {width:100%;justify-content:space-between}
+    .qtBar .qtRight {width:100%;padding-top:5px}
+    #qtFull {margin-left:auto}
+    #qtChart .qtBottom small {font-size:11px}
+    #qtHint {font-size:13px}
+    .qtIndicators>span {width:100%;height:0}
+    .qtIndicators {gap:2px}
+}

@@ -15,6 +15,10 @@ const demoSession = ownerSession || (cloudDemo ? (() => {
     } catch { return fresh }
 })() : "");
 const paths = {
+    book: "M12 6C9 4 6 4 2 5v14c4-1 7-1 10 1 3-2 6-2 10-1V5c-4-1-7-1-10 1v14",
+    play: "M9 7v10l8-5zM22 12a10 10 0 1 1-20 0 10 10 0 1 1 20 0",
+    search: "M21 21l-5-5M18 10.5a7.5 7.5 0 1 1-15 0 7.5 7.5 0 1 1 15 0",
+    grid: "M3 3h7v7H3zM14 3h7v7h-7zM3 14h7v7H3zM14 14h7v7h-7z",
     chart: "M3 3v18h18M7 15l4-5 4 3 6-8",
     wallet: "M20 8V5a2 2 0 0 0-2-2L5 5a3 3 0 0 0-2 3v10a2 2 0 0 0 2 2h15v-5M4 8h16v3m1 0h-5a2 2 0 1 0 0 4h5z",
     gear: "M10 3l1-1h2l1 1 .6 2 2.5 1 2-.6 1.5 1.5-.6 2L21 11l1 1-1 2-1 .5-1 2 .6 2-1.5 1.5-2-.6-2.1 1L13 22h-2l-1-2-2.5-1-2 .6L4 18l.6-2-1-2L2 13v-2l2-1 1-2-.6-2L6 4.5l2 .6 1.5-.6zM15.5 12a3.5 3.5 0 1 1-7 0 3.5 3.5 0 1 1 7 0",
@@ -861,6 +865,8 @@ $("marketNav").onclick = () => view(false);
 $("accountNav").onclick = () => view(true);
 if (cloudDemo) {
     $("connect").innerHTML = ico("file") + "<span>导入样例</span>";
+    $("connect").setAttribute("aria-label","导入样例");
+    $("connect").title="导入交易样例";
     document.querySelector("footer span:last-child").textContent = "云端独立会话 · 空闲 20 分钟或服务重启后重置 · 仅限模拟";
     $("demoNote").hidden = false;
 }

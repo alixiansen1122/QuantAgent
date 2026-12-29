@@ -31,11 +31,12 @@
         $(key+"Nav").onclick=()=>window["open"+key[0].toUpperCase()+key.slice(1)]();
     }
     $("wsMenu").onclick=()=>{
-        const links=[...document.querySelectorAll("header nav button,.wsLinks button")];
+        const links=[...document.querySelectorAll("header nav button,.wsLinks button,#settings,#connect")];
         modal("全部功能",`<div class="wsDirectory">${links.map(b=>`<button class="outline" data-jump="${b.id}">${esc(b.textContent)}</button>`).join("")}</div>`);
         document.querySelectorAll("[data-jump]").forEach(b=>b.onclick=()=>{
             const target=$(b.dataset.jump);
-            $("modal").close();target.click();target.scrollIntoView({inline:"nearest",block:"nearest"});
+            $("modal").close();target.click();
+            if(target.matches("nav button,.wsLinks button"))window.scrollTo(0,0);
         });
     };
     const panel=(title,body,extra="",cls="")=>`<section class="box wsPanel ${cls}"><div class="bar"><h2>${title}</h2>${extra}</div><div class="wsPad">${body}</div></section>`;

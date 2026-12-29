@@ -45,5 +45,44 @@
 .mxRules{font-size:13px;color:var(--muted);line-height:1.8}
 .mxRules summary{color:var(--fg)}
 #mxDialog{display:grid;gap:10px;margin:14px 0}
+#marginPage .hint,#marginPage small,#marginPage .mxInputs label,#marginPage .mxRules{font-size:13px;line-height:1.7}
+#marginPage h2{font-size:16px}
+#marginPage .mxIntro{background:#0e1c23;border-color:#203840}
+.mxIntro summary{cursor:pointer;font-size:14px;color:var(--mint);font-weight:600;padding:13px 18px}
+.mxIntro summary span{margin-left:18px;color:#a8bec8;font-size:13px;font-weight:400}
+.mxIntro>div{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));padding:2px 19px 18px;gap:24px}
+.mxIntro section{color:#aebdcc;font-size:13px;line-height:1.8}
+.mxIntro b{display:block;color:var(--fg);font-weight:600;font-size:14px;margin-bottom:4px}
+#marginPage .mxHeader h1{margin-bottom:4px}
+.mxBookLabel{font-size:12px;margin:10px 0 3px}
+.mxFunding,#mxModeHelp,#mxBlock,.mxRiskRead{color:#a8b9cb;font-size:13px;line-height:1.7}
+.mxFunding{margin:6px 0 10px}
+#mxModeHelp{font-size:12px}
+#mxImpact,.mxRiskRead{background:#15292d;border-radius:8px;font-size:13px;color:#b4c6d5;padding:10px 12px;margin-top:14px;line-height:1.75}
+#mxImpact b,#mxImpact strong{color:var(--fg);font-weight:600}
+#mxBlock{margin:8px 0 0;text-align:center;font-size:12px}
+#mxBlock.warn,.mxRiskRead b{color:var(--yellow)}
+.mxRiskRead{margin:0 0 12px;background:#201f1d}
+.mxCard .flex{flex-wrap:wrap}
+#mxDepth .mxLevel{padding-block:9px}
+#mxDepth .mxLevel :is(b,span){font-size:13px}
+#mxDepth .mxMark{display:flex;gap:8px}
+#mxPreview .row{font-size:13px}
+#mxLong,#mxShort{padding:10px;min-height:42px}
+.mxTrade button:disabled{cursor:not-allowed}
+.mxEmpty{max-width:360px;margin:0 auto;padding:36px 18px;line-height:1.85}
+#marginPage .mxScroll td,#marginPage .mxScroll th{font-size:13px}
+@media(max-width:680px){
+    .mxIntro>div{grid-template-columns:1fr;gap:12px;padding:0 14px 14px}
+    .mxIntro summary{padding:12px 14px}
+    .mxIntro summary span{display:none}
+    #marginPage .mxHeader{gap:7px}
+    #marginPage .mxHeader .flex{margin-left:auto}
+    #marginPage .mxCard .flex{gap:8px}
+    #marginPage .mxLevel :is(b,span){font-size:12px}
+    #marginPage .mxTrade button{font-size:13px;padding:8px 4px}
+    #marginPage .mxInputs{gap:8px}
+    #marginPage .mxTotals .metric b{font-size:18px}
+}
 @media(max-width:1160px){.mxGrid{grid-template-columns:repeat(2,minmax(0,1fr))}.mxStack{grid-column:1/-1}.mxTotals{grid-template-columns:repeat(3,minmax(0,1fr))}}
 @media(max-width:680px){#marginPage{--mx-pad:13px;gap:11px}.mxTotals,.mxCols{grid-template-columns:repeat(2,minmax(0,1fr))}.mxGrid{grid-template-columns:minmax(0,1fr);gap:11px}.mxEmpty{padding:20px 14px}.mxCard>.row:first-child{font-size:13px}}

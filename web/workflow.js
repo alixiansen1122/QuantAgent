@@ -3,6 +3,15 @@
     const {panel,head,table,metrics,cell,jview,fail,button,chart,report}=WS;
     const ids=["规划","取证","筛选","验证","因子与风险","多空评审","风控决策"];
     const icons=["spark","layers","activity","line","candles","spark","lock"];
+    const explain=[
+        ["先把想法写成可以检查的条件，包括研究哪种资产、看多长时间、愿意承担多大风险。","量化交易"],
+        ["先让工具计算行情，再让模型解释数字。这里的市场价格变化和策略的收益是两回事。","MCP"],
+        ["只比较前一段历史上的候选规则。选出一套规则后，固定参数再去考试。","过拟合"],
+        ["看留出的数据。先检查能否跑赢不交易和同等资金买入持有，再看提高成本后还能否盈利。","样本外验证"],
+        ["回撤衡量资金从高点跌了多少。因子是用来观察市场的特征，相关性不能证明因果。","回撤"],
+        ["同一份证据分别交给支持方和质疑方，主持人汇总分歧。观点不会直接变成订单。","Agent"],
+        ["自动模拟要先通过程序检查，再由用户确认。任何一项未通过，都可以展开证据寻找原因。","拦截"]
+    ];
     let secondary=null,last=null,playing=null;
     const model=()=>config?.model||"规则计算";
     const reviewModel=()=>secondary?.model||model();
@@ -32,7 +41,7 @@
         const repaint=idx=>{
             const step=state[idx]||{};
             parent.innerHTML=pipeline(state,idx)+panel(`0${idx+1}　${ids[idx]}`,
-              `<p class="${step.error?"warn":step.done?"":"wsRunning"}">${esc(step.text||"等待前置步骤完成")}</p>`+
+              `<div class="stepReading">${explain[idx][0]}<button type="button" data-learn="${explain[idx][1]}">什么是${explain[idx][1]}？</button></div><p class="${step.error?"warn":step.done?"":"wsRunning"}">${esc(step.text||"等待前置步骤完成")}</p>`+
               (step.html||"")+(step.input?jview(step.input,"输入参数"):"")+(step.output?jview(step.output,"输出证据"):""),
               `<span class="hint">${esc(step.tool||"")}</span>`);
             parent.querySelectorAll("[data-node]").forEach(b=>b.onclick=()=>(onPick||repaint)(+b.dataset.node));
@@ -50,7 +59,7 @@
     }
     window.openFlow=async preset=>{
         const alive=openWorkspace("flow"),host=$("flowPage");
-        host.innerHTML=head("AI 投研","各步骤可点开查看参数、工具结果与耗时，运行不会发出交易指令。",button("toTools","模型与预算")+button("toDemo","回放历史案例"))+
+        host.innerHTML=head("AI 投研","输入想检验的买卖规则，逐步查看证据。研究本身不会下单。",button("toTools","模型与预算")+button("toDemo","回放历史案例"))+
             panel("研究目标",`<textarea id="wfText" maxlength="500" aria-label="研究目标">${esc(preset||last?.text||"研究 ETH 最近 30 天的策略，1 小时周期，最大回撤不超过 10%。")}</textarea>
             <div class="wsRow"><div class="wsFields">${onePair("wfPair",labSym)}<label class="wsCheck"><input type="checkbox" id="wfRepair" checked> 数据不足时允许缩短样本并重试一次</label></div>
             ${button("wfStart","运行投研工作流","accent")}</div>
@@ -170,30 +179,30 @@
             const r={...d,spec:d.choice,symbol:d.choice.symbol},rows=d.chart;
             const count=d.calls.filter(x=>x.output!=null).length;
             const cards=[
-                {text:d.label,html:viewCard("研究设计","按时间分段筛选七类模板，保留最后 30% 样本验证。本案例从规则规划开始。"),tool:"Research · plan"},
+                {text:d.label,html:viewCard("研究设计","用 720 根一小时 K 线研究以太币合约。先用前约 70% 的数据挑选方案，最后约 30% 的数据留到验证时再用。"),tool:"Research · plan"},
                 {text:d.question,html:viewCard("千问 Flash · 已记录的回复",d.answer)+chart([rows.map(x=>x[1])],rows.map(x=>timeStr(x[0]).slice(5,16)))+'<p class="hint">图中展示最后 72 根收盘价。回复使用有符号回撤，工具记录的是回撤幅度。</p>',output:d.tools,tool:"MCP · "+d.tools.map(x=>x.name).join(" / "),ms:d.ms},
                 {text:`选定 ${stratNames[d.choice.kind]} 策略，窗口 ${d.choice.fast}/${d.choice.slow}。`,html:table(["步骤","状态","耗时"],d.steps.map(x=>[esc(x.title),x.state,x.ms+" ms"])),output:d.choice,tool:"screen"},
-                {text:"候选在样本外未通过。",html:compare([r])+viewCard("淘汰依据",d.reasons.join("。")),output:d.validation,tool:"holdout"},
+                {text:`全区间净收益 ${signed(d.full.net)}%，留出验证期却是 ${signed(d.validation.net)}%。同期用相同仓位一直持有，收益为 ${signed(d.validation.matched)}%。`,html:compare([r])+viewCard("淘汰依据",d.reasons.join("。")),output:d.validation,tool:"holdout"},
                 {text:"单合约策略风险与因子相关性。",html:riskBody({...d,strategy:d.metrics}),ms:d.elapsed,tool:"risk"},
                 {text:"千问 Flash 的三个角色复核同一份市场证据。",html:decision(d),output:{good:d.good,bad:d.bad},tool:"3 × qwen-flash"},
-                {text:d.verdict,html:viewCard("规则拦截",d.blocks.join("。"))+viewCard("执行边界","未创建模拟策略，未发送交易指令。这个案例没有启动凭证。"),output:d.calls,tool:"gate"}
+                {text:d.verdict,html:viewCard("为什么停下来？",`留出期净收益 ${signed(d.validation.net)}%，跑输现金（0%）和同仓位持有（${signed(d.validation.matched)}%）。把手续费和滑点调高后，净收益降至 ${signed(d.stress.net)}%。`)+viewCard("执行边界","未创建模拟策略，未发送交易指令。这个案例没有启动凭证。"),output:d.calls,tool:"gate"}
             ];
             box.insertAdjacentHTML("beforeend",`<div class="wsHero"><div><div class="wsKicker">ETHUSDT　/　${timeStr(d.at)} UTC+8</div><h2>这次研究为什么没有启动交易？</h2>
-            <p>沿着一份真实的研究记录，查看从 MCP 取证到风险拦截的 7 个步骤。点击任意节点可检查证据。</p></div>
+            <p>先看第 04 步的验证成绩，再看第 07 步为什么暂停。也可以从头自动回放。</p></div>
             <div class="wsBtns">${button("casePlay","▶ 自动回放","accent")}${button("caseNext","下一步")}${button("casePdf","下载研报")}</div></div>
             <div id="caseNodes"></div>`+panel("模型调用记录",metrics([["模型",d.mode],["总调用",d.calls.length+" 次"],["返回用量",count+" 次"],["实际运行",num((d.finished-d.at)/1000,1)+" 秒"]])+table(["调用","状态","耗时","输入 Token","输出 Token"],[...d.calls].reverse().map((x,i)=>[i+1,x.state,x.duration+" ms",x.input??"—",x.output??"—"]))+'<p class="hint">回放按阅读速度播放。部分接口未报告用量，表中保留空缺。</p>'));
-            let step=1;
+            let step=0;
             const display=()=>{
-                mount($("caseNodes"),cards.map((r,i)=>({...r,done:i<=step})),step,i=>{stop();step=i;display()});
+                mount($("caseNodes"),cards.map((r,i)=>({...r,done:true})),step,i=>{step=i;stop();display()});
                 $("caseNext").textContent=step===6?"从头开始":"下一步";
             };
-            function stop(){clearInterval(playing);playing=null;$("casePlay").textContent="▶ 自动回放"}
-            $("caseNext").onclick=()=>{stop();step=(step+1)%7;display()};
+            function stop(){clearInterval(playing);playing=null;$("casePlay").textContent=step>0&&step<6?"▶ 继续回放":"▶ 自动回放"}
+            $("caseNext").onclick=()=>{step=(step+1)%7;stop();display()};
             $("casePlay").onclick=()=>{
                 if(playing)return stop();
-                step=0;display();
-                $("casePlay").textContent="暂停";
-                playing=setInterval(()=>{if(!alive())return clearInterval(playing);step++;display();if(step===6)stop()},3700);
+                if(step===6)step=0;
+                display();$("casePlay").textContent="暂停";
+                playing=setInterval(()=>{if(!alive())return clearInterval(playing);step++;display();if(step===6)stop()},6500);
             };
             $("casePdf").onclick=()=>report({results:[r],started:d.at},{review:{...r,spec:d.choice,reasons:d.blocks}});
             stop();display();
