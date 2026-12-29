@@ -30,7 +30,7 @@ const paths = {
     refresh: "M20 4v6h-6M4 20v-6h6M20 10a8 8 0 0 0-15-2m-1 6a8 8 0 0 0 15 2",
     expand: "M3 9V3h6m6 0h6v6m0 6v6h-6M9 21H3v-6",
     download: "M12 3v12m-5-5 5 5 5-5M4 15v5h16v-5",
-    spark: "M10 3c1 7 2 8 8 9-6 1-7 2-8 9-1-7-2-8-8-9 6-1 7-2 8-9zM19 2v6m-3-3h6m-3 11v5m-2.5-2.5h5",
+    spark: "M3 4h18v13H9l-5 4v-4H3ZM7 13l4-4 3 2 3-4",
     erase: "M3 12a9 9 0 1 0 3-7l-3 3m0-6v6h6m3-1v5l3 2",
     x: "M5 5l14 14M5 19 19 5",
     activity: "M2 12h5l3-9 4 18 3-9h5",
@@ -105,7 +105,7 @@ function setPrimary(next,remember=false){
     if(label){
         label.hidden=!sharedAI;
         label.classList.toggle("enabled",shared);
-        label.textContent=shared?"云端千问 Flash · 免填密钥":next?"自选模型 · 设置":"规则计算 · 启用云端 AI";
+        label.textContent=shared?"千问 Flash":next?"自选模型 · 设置":"规则计算 · 启用云端 AI";
         label.title=shared?"提问和模拟分析摘要由阿里云百炼处理，点此管理额度和隐私":"选择模型或查看额度";
     }
     renderChat();
@@ -212,7 +212,7 @@ function status() {
     $("linkState").classList.toggle("paused", personal ? $("labPage").hidden && $("deskPage").hidden && !account : bad || !auto);
     if (window.workspaceName) $("linkState").classList.remove("paused");
     if (paperMode) $("linkState").classList.toggle("paused", !paperData?.quote);
-    if (!personal && m) notice(bad ? "当前展示 " + timeStr(m.ts) + " 的历史行情。数据已过期或连接中断，请刷新。" : "")
+    if (!personal && m) notice(bad ? "历史行情 " + timeStr(m.ts) + "，请刷新或检查行情连接。" : "")
 }
 $("symbol").innerHTML = Object.keys(coins).map(c => '<option value="' + c + 'USDT">' + c + '/USDT</option>').join("");
 $("symbol").onchange = () => {

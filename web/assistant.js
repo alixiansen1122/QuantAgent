@@ -14,7 +14,7 @@
     panel.setAttribute("aria-labelledby","qaTitle");
     panel.innerHTML=`
       <div class="qaHead">
-        <div class="qaMark">${ico("spark")}</div>
+        <div class="qaMark">${frameIcon("market")}</div>
         <div><h2 id="qaTitle">AI 助手</h2><button id="qaModel" title="管理模型和额度"></button></div>
         <button id="qaReset" type="button" title="清空本页对话" aria-label="清空本页对话">${ico("erase")}</button>
         <button id="qaClose" type="button" title="收起（Esc）" aria-label="收起助手">${ico("x")}</button>
@@ -30,12 +30,13 @@
         <div id="qaPrivacy"></div>
       </div>`;
     launch.id="qaLaunch";
-    launch.innerHTML=ico("spark")+'<span>问 AI</span>';
+    launch.innerHTML=frameIcon("market")+'<span>研究助手</span>';
     launch.setAttribute("aria-controls",panel.id);
     launch.setAttribute("aria-expanded","false");
     launch.setAttribute("aria-label","打开全局 AI 助手");
     launch.title="打开 AI 助手（Ctrl / ⌘ + K）";
-    document.body.append(launch,panel);
+    document.body.append(panel);
+    $("assistantEntry").append(launch);
 
     let focusFrom=null,active=null,context=null,study=null,prior=null,history=[];
     const log=$("qaLog"),input=$("qaInput");
@@ -53,7 +54,7 @@
     function refresh(){
         const running=!!active;
         launch.classList.toggle("running",running);
-        launch.querySelector("span").textContent=running?"进行中":"问 AI";
+        launch.querySelector("span").textContent=running?"进行中":"研究助手";
         $("qaModel").textContent=modelLabel()+"  ›";
         $("qaPrivacy").textContent=config?"问题和相关工具摘要可发送给模型。请勿输入密钥。":"正在使用规则计算。模拟操作需确认。";
         $("qaContext").textContent=running?"处理中，可收起助手":(context?"沿用 ":"当前 ")+activePair().replace("USDT","")+" · 本页会话";
@@ -77,7 +78,7 @@
         return b;
     }
     function welcome(){
-        log.innerHTML=`<div class="qaWelcome"><h3>今天想研究什么？</h3><p>可以直接发起任务，也可以问我怎么用。</p></div>`;
+        log.innerHTML=`<div class="qaWelcome"><h3>研究助手</h3><p>输入任务，或选择一个常用操作。</p></div>`;
         const box=log.firstChild;
         for(const [title,task] of examples){
             const b=addButton(box,title,()=>submit(task));
@@ -87,15 +88,11 @@
     window.mountAssistantEntry=()=>{
         const host=$("assistantEntry");
         if(!host)return;
-        host.innerHTML=`<form id="qaHome">
-          <label for="qaQuery">${ico("spark")}<span>问 AI</span></label>
-          <input id="qaQuery" aria-label="输入任务" maxlength="480" autocomplete="off" placeholder="查行情、回测策略、解释风险…" />
-          <kbd>Ctrl K</kbd><button id="qaGo" type="submit">发送 ${ico("up")}</button>
-        </form><div id="qaHomeExamples"><span>试一试</span></div>`;
+        host.insertAdjacentHTML("beforeend",`<form id="qaHome">
+          <input id="qaQuery" aria-label="输入任务" maxlength="480" autocomplete="off" placeholder="查行情、回测策略、打开功能…" />
+          <kbd>Ctrl K</kbd><button type="submit" id="qaGo" title="发送任务" aria-label="发送任务">${ico("up")}</button>
+        </form>`);
         $("qaGo").disabled=!!active;
-        for(const [title,task] of [["研究 ETH 近 30 天",examples[1][1]],["比较 BTC 和 ETH","比较 BTC 和 ETH 的行情"],["查看模拟持仓",examples[3][1]],["更多示例",""]]){
-            addButton($("qaHomeExamples"),title,()=>{open();if(task)submit(task);else if(!active)showHelp()});
-        }
         $("qaHome").onsubmit=e=>{
             e.preventDefault();
             const text=$("qaQuery").value.trim();
@@ -105,7 +102,7 @@
     };
     function open(){
         if(panel.hidden)focusFrom=document.activeElement;
-        panel.hidden=false;launch.hidden=true;launch.classList.remove("unread");
+        panel.hidden=false;launch.classList.remove("unread");
         launch.setAttribute("aria-expanded","true");
         refresh();log.scrollTop=log.scrollHeight;
         if(!active&&matchMedia("(pointer:fine)").matches)input.focus({preventScroll:true});
@@ -120,7 +117,7 @@
         context=study=prior=null;history=[];input.value="";
         welcome();refresh();input.focus();
     }
-    launch.onclick=open;
+    launch.onclick=()=>panel.hidden?open():close();
     $("qaClose").onclick=close;
     $("qaModel").onclick=openModel;
     $("qaReset").onclick=reset;
@@ -140,7 +137,7 @@
         while(log.childElementCount>=16)log.firstChild.remove();
         const row=document.createElement("article");row.className="qaTurn";
         row.innerHTML=`<div class="qaUser">${esc(question)}</div>
-            <div class="qaAgent">${ico("spark")}<b>QuantAgent</b><small role="status">正在识别任务…</small></div>
+            <div class="qaAgent">${frameIcon("market")}<b>QuantAgent</b><small role="status">正在识别任务…</small></div>
             <div class="qaTrace"></div><div class="qaOutput"></div><div class="qaActions"></div>`;
         log.append(row);scroll();
         const status=row.querySelector("small"),trace=row.querySelector(".qaTrace"),

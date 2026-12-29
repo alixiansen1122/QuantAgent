@@ -1,7 +1,7 @@
 .simTag {
     font-size: 11px;
-    color: #f7c56d;
-    background: #392f1e;
+    color: var(--yellow);
+    background: var(--warningBg);
     font-weight: 500;
     border-radius: 5px;
     padding: 4px 8px;
@@ -60,14 +60,14 @@
     gap: 12px;
     flex-wrap: wrap;
     padding: 16px;
-    background: #182330;
+    background: var(--soft);
     border-radius: 10px
 }
 
 .position input,
 .position select {
-    background: #101720;
-    border: 1px solid #39485b;
+    background: var(--panel);
+    border: 1px solid var(--border);
     border-radius: 6px;
     padding: 7px 9px;
     max-width: 122px
@@ -80,7 +80,7 @@
 
 .position label {
     font-size: 12px;
-    color: #bbc7da
+    color: var(--ink)
 }
 
 #fills tr {
@@ -107,7 +107,7 @@
 }
 
 .dialogContent input[readonly] {
-    color: #9aaec4 !important
+    color: var(--muted) !important
 }
 
 @media(max-width:1080px) {

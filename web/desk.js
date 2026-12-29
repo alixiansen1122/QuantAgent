@@ -1,7 +1,7 @@
 "use strict";
 (() => {
     const page=$("deskPage");
-    const sections={home:"研究工作台",debate:"多空评审",risk:"风险中心",memory:"决策记忆"};
+    const sections={home:"工作台",debate:"多空评审",risk:"风险中心",memory:"决策记忆"};
     const money=n=>n==null?"—":num(n);
     const cell=(n,s="")=>n==null?"—":`<span class="${sign(n)}">${signed(n,s?2:3)}${s}</span>`;
     const chip=(name,icon,link)=>`<button data-go="${link}" class="deskJump">${ico(icon)}${name}<span>↗</span></button>`;
@@ -11,6 +11,7 @@
     const isCurrent=id=>rev===id&&!page.hidden;
     const modelName=()=>modelLabel();
     window.leaveDesk=()=>{
+        window.marketBoard?.unmount();
         window.leaveWorkspace?.();
         ++rev;here="";
         page.hidden=true;
@@ -40,7 +41,8 @@
     page.onclick=e=>{
         const dest=e.target.closest("[data-go]")?.dataset.go;
         if(!dest)return;
-        if(dest==="flow")window.openFlow($("dQuestion")?.value);
+        if(dest==="terminal")window.openTerminal(symbol,period);
+        else if(dest==="flow")window.openFlow($("dQuestion")?.value);
         else if(dest==="showcase")window.openShowcase();
         else if(dest in sections){
             if(here==="home"&&["risk","debate"].includes(dest))labSym=symbol;
@@ -72,21 +74,31 @@
         }catch(e){if(isCurrent(seq))$("dEvents").textContent=e.message}
     }
     function home(){
-        $("deskBody").innerHTML=`<div id="assistantEntry"></div><div id="firstStudy"></div><div class="box deskStats" id="deskStats"><div class="dPad hint">正在读取模拟账户…</div></div>
-        <div class="seedNote">普通模拟账户首次打开会载入 BTC 历史交易样例。<button type="button" class="link" data-learn="示例持仓">为什么已有持仓？</button></div>
-        <div class="dGrid"><section class="box dChart">
-        <div class="bar"><div class="flex"><select id="dSymbol" class="qaSelect" aria-label="行情合约">${$("symbol").innerHTML}</select><span class="small">永续</span></div>
-        <div id="dPeriod" class="periods">${periods.map(p=>`<button data-period="${p}">${p}</button>`).join("")}</div></div>
-        <div id="dPrice" class="dPad"></div><div id="dPlot" aria-label="收盘价格走势"></div>
-        <div class="row dLegend"><span id="dMark">等待行情</span><button class="link" data-go="market">查看盘口 →</button></div></section>
-        ${block(ico("spark")+" 自主研究",`<p class="hint">用一句话描述你的想法。系统会先挑选策略，再用留出的 30% 历史行情检验效果。</p>
+        $("deskBody").innerHTML=`<div class="box deskStats" id="deskStats"><div class="dPad hint">正在读取模拟账户…</div></div>
+        <div id="board">
+          <section class="box dChart">
+            <div class="dToolbar"><div class="dInstrument"><span id="dCoin" aria-hidden="true"></span><select class="qaSelect" id="dSymbol" aria-label="行情合约">${$("symbol").innerHTML}</select><span>永续</span></div>
+            <div id="dPeriod" class="periods">${periods.map(p=>`<button data-period="${p}">${p}</button>`).join("")}</div>
+            <div id="dVisual"><button data-visual="candle" title="K 线" aria-label="K 线">${frameIcon("terminal")}</button><button data-visual="line" title="收盘线" aria-label="收盘线">${frameIcon("lab")}</button></div></div>
+            <div id="dPrice"></div><div id="dPlot" aria-label="价格与成交量"></div>
+            <div class="row dLegend"><span id="dMark">等待行情</span><button class="link" data-go="market">行情详情 ${ico("expand")}</button></div>
+          </section>
+          <section class="box tickerBoard"><div class="bar"><h2>合约行情</h2><button class="icon" id="listRefresh" aria-label="刷新合约行情" title="刷新合约行情">${ico("refresh")}</button></div>
+            <div class="tCols"><span>合约</span><span>走势</span><span>最新价</span><button id="listSort">24h 涨跌</button></div><div id="quotes"></div>
+            <div class="row dLegend"><span id="quoteStatus" role="status">读取中…</span><button data-go="terminal" class="link">交易终端 ${ico("expand")}</button></div>
+          </section>
+        </div>
+        <div class="seedNote">模拟账本含 BTC 历史样例。<button type="button" class="link" data-learn="示例持仓">了解初始持仓</button></div>
+        <div class="dGrid dHomeLower">
+        ${block("策略研究",`<p class="hint">输入研究目标，用最后 30% 的历史行情检验策略。</p>
         <textarea id="dQuestion" maxlength="480" aria-label="研究任务">${esc(researchText)}</textarea>
-        <div class="row dExamples"><button class="link" id="dExample">换个研究示例</button><button id="dModel" data-go="settings">${esc(modelName())}</button></div>
-        <div class="wsLaunch"><button id="dStart" class="accent">${ico("spark")} 开始研究</button><button class="outline" data-go="flow">分步研究 →</button></div><p class="hint" id="dStep" role="status">只检验历史数据，不会下单。</p>`,`<button class="link" data-go="discover">研究记录 →</button>`)}
-        ${block("最新决策",`<div id="dRecent">正在加载…</div>`,`<button data-go="memory" class="link">全部记录 →</button>`)}
-        ${block("研究工具",`<div class="dLinks">${chip("策略回测","line","test")}${chip("多空评审","layers","debate")}${chip("新闻关联","file","news")}${chip("风险中心","activity","risk")}${chip("投研团队","spark","team")}${chip("Agent 监控","gear","monitor")}</div>`)}
+        <div class="row dExamples"><button class="link" id="dExample">换个示例</button><button id="dModel" data-go="settings">${esc(modelName())}</button></div>
+        <div class="wsLaunch"><button id="dStart" class="accent">开始研究</button><button class="outline" data-go="flow">分步研究</button></div><p class="hint" id="dStep" role="status">仅回测，不会下单。</p>`,`<button class="link" data-go="discover">研究记录</button>`)}
+        <div id="firstStudy"></div>
+        ${block("最新决策",`<div id="dRecent">正在加载…</div>`,`<button data-go="memory" class="link">全部记录</button>`)}
+        ${block("研究工具",`<div class="dLinks">${chip("策略回测","line","test")}${chip("多空评审","layers","debate")}${chip("新闻关联","file","news")}${chip("风险中心","activity","risk")}${chip("投研团队","layers","team")}${chip("Agent 监控","gear","monitor")}</div>`)}
         </div>`;
-        window.mountAssistantEntry?.();
+        window.marketBoard.mount();
         window.showFirstStudy?.();
         $("dSymbol").value=symbol;
         $("dSymbol").onchange=()=>{symbol=$("symbol").value=$("dSymbol").value;switchChart();updateDeskChart()};
@@ -107,12 +119,12 @@
         try{
             const data=await post("desk",{});
             if(!isCurrent(seq))return;
-            const tile=(name,value,desc,dest)=>`<button data-go="${dest}"><small>${name}</small><strong>${value}</strong><small>${desc}</small></button>`;
-            $("deskStats").innerHTML=(data.equity==null?tile("模拟余额 · USDT",money(data.wallet),"缺少报价，权益待更新","paper"):
-                tile("模拟账户净值（USDT）",money(data.equity),`可用资金 ${money(data.available)}`,"paper"))+
+            const tile=(name,value,desc,dest)=>`<button data-go="${dest}"><small>${frameIcon(name==="当前持仓"?"terminal":name==="策略总敞口"?"risk":dest==="paper"?"paper":"lab")}${name}</small><strong>${value}</strong><small>${desc}</small></button>`;
+            $("deskStats").innerHTML=(data.equity==null?tile("账户余额 (USDT)",money(data.wallet),"缺少报价，权益待更新","paper"):
+                tile("账户净值 (USDT)",money(data.equity),`可用资金 ${money(data.available)}`,"paper"))+
                 tile("当前持仓",`${data.positions} <em>个合约</em>`,`待成交 ${data.openOrders} 笔`,"paper")+
-                tile("运行中的策略",`${data.active} <em>/ ${data.count}</em>`,`风控已暂停 ${data.halted} 个`,"arena")+
-                tile("竞技场总敞口",`${num(data.exposure,1)}%`,data.count?`总净值 ${money(data.arenaEquity)} USDT`:"还没有策略账户","arena");
+                tile("运行策略",`${data.active} <em>/ ${data.count}</em>`,`风控已暂停 ${data.halted} 个`,"arena")+
+                tile("策略总敞口",`${num(data.exposure,1)}%`,data.count?`总净值 ${money(data.arenaEquity)} USDT`:"暂无策略账户","arena");
             $("dRecent").innerHTML=events(data.events);
             $("dModel").textContent=modelName();
         }catch(e){
@@ -144,40 +156,8 @@
 
     window.updateDeskChart=()=>{
         if(here!=="home"||!$("dPlot"))return;
-        for(const b of $("dPeriod").children)b.classList.toggle("active",b.dataset.period===period);
         $("dModel").textContent=modelName();
-        const plot=$("dPlot");
-        if(!m?.bars?.length){
-            $("dPrice").textContent="—";
-            plot.innerHTML=`<div class="dEmpty">正在连接行情源… <button class="link" id="dReload">刷新</button></div>`;
-            $("dReload").onclick=()=>load(true);
-            $("dMark").textContent="等待行情";return;
-        }
-        const bars=m.bars.slice(-96),n=bars.length;
-        const prices=bars.map(r=>+r[4]),lo=Math.min(...prices),hi=Math.max(...prices);
-        const x=i=>10+670*i/(n-1||1),y=p=>182-164*(p-lo)/(hi-lo||1);
-        const points=prices.map((p,i)=>`${x(i).toFixed(2)},${y(p).toFixed(2)}`).join(" ");
-        const col=prices.at(-1)>=prices[0]?"var(--mint)":"var(--rose)";
-        const normal=`${unavailable()?"历史快照":"Binance"} · ${timeStr(m.ts).slice(5)} UTC+8`;
-        $("dPrice").innerHTML=`<strong>${price(m.price)}</strong><span class="${sign(m.pct)}">${signed(m.pct)}% <small>24h</small></span><small>资金费率 ${num(m.funding*100,4)}%</small>`;
-        $("dMark").textContent=normal;
-        plot.innerHTML=`<svg viewBox="0 0 790 215" role="img" aria-label="${base()} 最近 ${n} 根 ${period} K 线">
-          <defs><linearGradient id="deskFill" x1="0" y1="0" x2="0" y2="1"><stop stop-color="${col}" stop-opacity=".29"/><stop offset="1" stop-color="${col}" stop-opacity="0"/></linearGradient></defs>
-          ${[0,.25,.5,.75,1].map(t=>`<path d="M10 ${182-164*t}H690" stroke="var(--edge)" stroke-dasharray="5 4"/><text x="782" text-anchor="end" y="${187-164*t}">${price(lo+(hi-lo)*t)}</text>`).join("")}
-          <polygon points="10,188 ${points} 680,188" fill="url(#deskFill)"/>
-          <polyline points="${points}" fill="none" stroke="${col}" stroke-linejoin="round" stroke-width="2.5"/>
-          <circle cx="680" cy="${y(prices.at(-1))}" r="4" fill="${col}"/>
-          ${[0,.25,.5,.75,1].map(t=>`<text x="${10+670*t}" text-anchor="${t===0?"start":t===1?"end":"middle"}" y="210">${timeStr(bars[Math.round(t*(n-1))][0]).slice(...(["1d","4h","1h"].includes(period)?[5,10]:[11,16]))}</text>`).join("")}
-          <g id="dPointer" visibility="hidden"><path stroke="var(--muted)" stroke-dasharray="4 4" d="M0 10V184"/><circle r="5" fill="${col}"/></g></svg>`;
-        plot.onpointermove=e=>{
-            const bounds=plot.firstElementChild.getBoundingClientRect();
-            const i=Math.max(0,Math.min(n-1,Math.round(((e.clientX-bounds.left)/bounds.width*790-10)*(n-1)/670)));
-            const g=$("dPointer");
-            g.setAttribute("visibility","visible");g.setAttribute("transform",`translate(${x(i)},0)`);
-            g.lastElementChild.setAttribute("cy",y(prices[i]));
-            $("dMark").textContent=`${timeStr(bars[i][0]).slice(5,16)} · ${price(prices[i])} USDT`;
-        };
-        plot.onpointerleave=()=>{$("dPointer")?.setAttribute("visibility","hidden");$("dMark").textContent=normal};
+        window.marketBoard.draw();
     };
 
     function analysis(){

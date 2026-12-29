@@ -6,7 +6,7 @@
 #marginPage .bar{padding:10px var(--mx-pad)}
 #marginPage .mxHeader{gap:14px}
 .mxTotals,.mxCols,.mxGrid,.mxInputs,.mxStack,.mxTrade{display:grid;gap:14px}
-.mxTotals{padding:19px var(--mx-pad);grid-template-columns:repeat(6,minmax(0,1fr));background:linear-gradient(110deg,#10282a,#101720 60%)}
+.mxTotals{padding:19px var(--mx-pad);grid-template-columns:repeat(6,minmax(0,1fr));background:var(--panel)}
 .mxTotals .metric b{font-size:clamp(16px,1.35vw,22px)}
 .mxGrid{grid-template-columns:minmax(280px,1fr) minmax(270px,.93fr) minmax(380px,1.5fr);align-items:start}
 .mxStack{grid-template-columns:minmax(0,1fr)}
@@ -14,15 +14,15 @@
 .mxInputs label,.mxPad,#mxPreview,.mxCard,.mxRules{min-width:0}
 .mxPad,.mxCard,.mxRules{padding:var(--mx-pad)}
 .mxInputs label{display:grid;gap:4px;color:var(--muted);font-size:12px}
-.mxInputs input,.mxInputs select{background:#0a111a;border:1px solid #304051;border-radius:7px;color:var(--fg);font-size:14px;min-width:0;width:100%;height:36px;padding:5px 9px}
+.mxInputs input,.mxInputs select{background:var(--field);border:1px solid var(--border);border-radius:7px;color:var(--fg);font-size:14px;min-width:0;width:100%;height:36px;padding:5px 9px}
 .mxInputs input:disabled{opacity:.45}
 .mxInputs input[type=range]{height:20px;padding:0;accent-color:var(--mint)}
 .mxWide{grid-column:1/-1}
 #mxLevOut{color:var(--mint)}
 #mxPreview{padding:14px 0;color:var(--muted);line-height:1.85}
 #mxPreview b,.mxLevel span{font-family:var(--mono);color:var(--fg);font-weight:500}
-#mxShort{background:var(--rose);color:#29151a}
-#mxShort:hover{background:#ff8997}
+#mxShort{background:var(--rose);color:var(--lossBg)}
+#mxShort:hover{background:var(--ask)}
 #mxDepth .row{display:grid;grid-template-columns:1fr 1fr 1.1fr;text-align:right;gap:3px}
 #mxDepth .row>*:first-child{text-align:left}
 #mxDepth .mxLevel{padding:6px 0;position:relative;font:13px var(--mono)}
@@ -47,22 +47,22 @@
 #mxDialog{display:grid;gap:10px;margin:14px 0}
 #marginPage .hint,#marginPage small,#marginPage .mxInputs label,#marginPage .mxRules{font-size:13px;line-height:1.7}
 #marginPage h2{font-size:16px}
-#marginPage .mxIntro{background:#0e1c23;border-color:#203840}
+#marginPage .mxIntro{background:var(--select);border-color:var(--rule)}
 .mxIntro summary{cursor:pointer;font-size:14px;color:var(--mint);font-weight:600;padding:13px 18px}
-.mxIntro summary span{margin-left:18px;color:#a8bec8;font-size:13px;font-weight:400}
+.mxIntro summary span{margin-left:18px;color:var(--ink);font-size:13px;font-weight:400}
 .mxIntro>div{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));padding:2px 19px 18px;gap:24px}
-.mxIntro section{color:#aebdcc;font-size:13px;line-height:1.8}
+.mxIntro section{color:var(--ink);font-size:13px;line-height:1.8}
 .mxIntro b{display:block;color:var(--fg);font-weight:600;font-size:14px;margin-bottom:4px}
 #marginPage .mxHeader h1{margin-bottom:4px}
 .mxBookLabel{font-size:12px;margin:10px 0 3px}
-.mxFunding,#mxModeHelp,#mxBlock,.mxRiskRead{color:#a8b9cb;font-size:13px;line-height:1.7}
+.mxFunding,#mxModeHelp,#mxBlock,.mxRiskRead{color:var(--ink);font-size:13px;line-height:1.7}
 .mxFunding{margin:6px 0 10px}
 #mxModeHelp{font-size:12px}
-#mxImpact,.mxRiskRead{background:#15292d;border-radius:8px;font-size:13px;color:#b4c6d5;padding:10px 12px;margin-top:14px;line-height:1.75}
+#mxImpact,.mxRiskRead{background:var(--select);border-radius:8px;font-size:13px;color:var(--ink);padding:10px 12px;margin-top:14px;line-height:1.75}
 #mxImpact b,#mxImpact strong{color:var(--fg);font-weight:600}
 #mxBlock{margin:8px 0 0;text-align:center;font-size:12px}
 #mxBlock.warn,.mxRiskRead b{color:var(--yellow)}
-.mxRiskRead{margin:0 0 12px;background:#201f1d}
+.mxRiskRead{margin:0 0 12px;background:var(--warningBg)}
 .mxCard .flex{flex-wrap:wrap}
 #mxDepth .mxLevel{padding-block:9px}
 #mxDepth .mxLevel :is(b,span){font-size:13px}

@@ -808,7 +808,12 @@
         cache.clear();peers.clear();large.clear();scales.clear();
         ledger=book=null;reconnect=0;
     };
-    window.openTerminal=()=>{
+    window.openTerminal=(pair,interval)=>{
+        if(pairs.includes(pair))cfg.pair=pair;
+        if(periods.includes(interval)&&interval!==cfg.tf){
+            if(interval===cfg.compare)cfg.compare=cfg.tf;
+            cfg.tf=interval;
+        }
         openWorkspace("terminal");
         root=$("terminalPage");root.hidden=false;
         template();

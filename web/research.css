@@ -26,7 +26,7 @@
 }
 
 #labOptions .proposal {
-    background: linear-gradient(118deg, #122a2e 0%, #101922 40%, #101720 100%)
+    background:var(--panel)
 }
 
 .proposal {
@@ -74,8 +74,8 @@
 
 .composeResearch textarea,
 .costInputs input {
-    border: 1px solid #314457;
-    background: #0a131c;
+    border: 1px solid var(--border);
+    background: var(--field);
     color: var(--fg);
     border-radius: 8px;
     padding: 13px;
@@ -106,7 +106,7 @@
 }
 
 .planDetails {
-    border-top: 1px solid #314052;
+    border-top: 1px solid var(--border);
     padding-top: 17px;
     margin-top: 16px
 }
@@ -175,7 +175,7 @@
 
 #runHistory button:hover,
 #runHistory .picked {
-    background: #132830;
+    background: var(--select);
     border-left-color: var(--mint)
 }
 
@@ -228,7 +228,7 @@
     border-top: 1px solid var(--edge);
     padding: 14px 20px;
     font-size: 13px;
-    color: #a9bdd0
+    color: var(--ink)
 }
 
 .expFold .tableWrap,
@@ -378,7 +378,7 @@
 .resultBar>div {
     position: relative;
     flex: 1;
-    background: #1c2a39;
+    background: var(--soft);
     height: 9px;
     border-radius: 3px
 }
@@ -389,7 +389,7 @@
     top: -3px;
     bottom: -3px;
     left: 50%;
-    border-left: 1px solid #6b8398
+    border-left: 1px solid var(--muted)
 }
 
 .resultBar i {

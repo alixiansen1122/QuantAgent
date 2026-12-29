@@ -49,7 +49,7 @@ nav {
 }
 
 .researchHead .periods .active {
-    background: #1c433c
+    background: var(--select)
 }
 
 #results {
@@ -67,10 +67,10 @@ nav {
 .qaSelect,
 .orderForm input {
     padding: 8px 11px;
-    color: #deebfa;
-    background: #0c141e;
+    color: var(--fg);
+    background: var(--field);
     border-radius: 7px;
-    border: 1px solid #2d3c4e;
+    border: 1px solid var(--border);
     font-size: 13px;
     outline-color: var(--mint)
 }
@@ -85,7 +85,7 @@ nav {
 
 .orderForm {
     padding: 14px 20px;
-    background: #141e29;
+    background: var(--soft);
     border-block: 1px solid var(--edge)
 }
 
@@ -112,7 +112,7 @@ nav {
 }
 
 .orderForm .outline {
-    background: #422331;
+    background: var(--lossBg);
     border-color: #633444
 }
 
@@ -187,7 +187,7 @@ nav {
 }
 
 .testStats {
-    background: linear-gradient(110deg, #11262b, #101720 80%)
+    background:var(--panel)
 }
 
 .testStats .metric b {
@@ -231,7 +231,7 @@ nav {
 
 .newsRow a {
     display: inline;
-    color: #d9e3ef;
+    color: var(--fg);
     line-height: 1.8;
     font-weight: 500
 }
@@ -242,7 +242,7 @@ nav {
 
 .newsRow .tag {
     margin: 0 9px 0 0;
-    color: #b6c9e1
+    color: var(--ink)
 }
 
 .roleGrid {
@@ -282,7 +282,7 @@ nav {
 .waitBox {
     padding: 50px 20px;
     text-align: center;
-    color: #a6b8cb
+    color: var(--ink)
 }
 
 .example {

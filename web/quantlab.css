@@ -11,7 +11,7 @@
 #quantlabPage .qlControls b{align-self:center;padding-top:22px;min-width:96px}
 #quantlabPage .qlControls button{min-height:38px}
 #qlForm input,#qlForm select,#qlName{
-    color:var(--fg);background:#0b131c;border:1px solid #344453;border-radius:7px;padding:8px 10px;
+    color:var(--fg);background:var(--field);border:1px solid var(--border);border-radius:7px;padding:8px 10px;
     font-size:14px;height:38px;width:100%;min-width:88px
 }
 #qlForm select[name=policy]{min-width:117px}
@@ -33,7 +33,7 @@
 #qlResults,#quantlabPage .qlGrid,#quantlabPage .qlMetrics{display:grid;gap:16px;grid-template-columns:minmax(0,1fr)}
 #quantlabPage .qlGrid{grid-template-columns:minmax(0,1.5fr) minmax(352px,1fr)}
 #quantlabPage .qlGrid.qlHalf{grid-template-columns:repeat(2,minmax(0,1fr))}
-#quantlabPage .qlMetrics{grid-template-columns:repeat(6,minmax(0,1fr));background:linear-gradient(110deg,#10272a,#101821 42%);padding:18px;gap:0}
+#quantlabPage .qlMetrics{grid-template-columns:repeat(6,minmax(0,1fr));background:var(--panel);padding:18px;gap:0}
 #quantlabPage .qlMetrics>div{padding:0 16px;min-width:0}
 #quantlabPage .qlMetrics>div+div{border-left:1px solid var(--edge)}
 #quantlabPage .qlMetrics strong{display:block;font:600 clamp(18px,1.65vw,25px)/1.35 var(--mono);margin-top:6px;overflow-wrap:anywhere}
@@ -47,32 +47,32 @@
 #quantlabPage .qlScroll{overflow:auto;max-height:470px}
 #quantlabPage table{width:100%;border-collapse:collapse;white-space:nowrap;font-size:13px}
 #quantlabPage :is(th,td){font-size:13px;padding:10px;text-align:right;border-bottom:1px solid var(--edge)}
-#quantlabPage th{position:sticky;top:0;z-index:1;background:#15212d;color:var(--muted);font-weight:400}
+#quantlabPage th{position:sticky;top:0;z-index:1;background:var(--soft);color:var(--muted);font-weight:400}
 #quantlabPage :is(th,td):first-child{text-align:left}
-#quantlabPage tbody tr:hover{background:#121e2a}
-#quantlabPage .qlHeat{display:inline-block;background:linear-gradient(90deg,#183c37 var(--qlFill),transparent 0);padding:0 6px;border-radius:3px;color:var(--mint);min-width:64px}
+#quantlabPage tbody tr:hover{background:var(--soft)}
+#quantlabPage .qlHeat{display:inline-block;background:linear-gradient(90deg,var(--select) var(--qlFill),transparent 0);padding:0 6px;border-radius:3px;color:var(--mint);min-width:64px}
 #quantlabPage .qlChecks{display:grid;gap:10px;line-height:1.75}
 #quantlabPage .qlChecks span{margin-right:7px}
 #quantlabPage h1{margin:0 0 4px}
 #quantlabPage .qlNote,#quantlabPage small,#qlMeta,#qlStatus{font-size:13px;line-height:1.75}
 #quantlabPage .qlControls label{font-size:13px;min-width:102px}
 #quantlabPage .qlControls label:has(select){min-width:120px}
-#qlGuide{background:#0e1c23;border-color:#203840;margin-bottom:14px}
+#qlGuide{background:var(--select);border-color:var(--rule);margin-bottom:14px}
 #qlGuide summary{cursor:pointer;font-size:14px;color:var(--mint);font-weight:600;padding:13px 19px}
-#qlGuide summary span{margin-left:18px;color:#a8bec8;font-size:13px;font-weight:400}
+#qlGuide summary span{margin-left:18px;color:var(--ink);font-size:13px;font-weight:400}
 #qlGuide>div{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));padding:2px 20px 18px;gap:24px}
-#qlGuide section{color:#aebdcc;font-size:13px;line-height:1.8}
+#qlGuide section{color:var(--ink);font-size:13px;line-height:1.8}
 #qlGuide b{display:block;color:var(--fg);font-weight:600;font-size:14px;margin-bottom:4px}
 #qlToggle{display:none}
-#qlPlain{margin-top:12px;color:#acbdcf}
+#qlPlain{margin-top:12px;color:var(--ink)}
 #qlAdvanced{margin-top:10px}
-#qlResults .qlExplain{background:linear-gradient(105deg,#112b2a,#101822 82%);border-radius:12px;border:1px solid #234346;padding:15px 20px;color:#b8cbdb;line-height:1.75}
+#qlResults .qlExplain{background:var(--panel);border-radius:12px;border:1px solid var(--border);padding:15px 20px;color:var(--ink);line-height:1.75}
 #qlResults .qlExplain strong{display:block;color:var(--fg);font-weight:600;font-size:16px;margin-bottom:3px}
-#quantlabPage .qlMetrics.box{background:#101821}
+#quantlabPage .qlMetrics.box{background:var(--panel)}
 #quantlabPage .qlBlock .bar h2{font-size:16px}
 #quantlabPage .qlScroll td:first-child{position:sticky;left:0;background:var(--panel)}
 #quantlabPage .qlScroll th:first-child{left:0;z-index:2}
-#quantlabPage .qlScroll tbody tr:hover td{background:#142434}
+#quantlabPage .qlScroll tbody tr:hover td{background:var(--soft)}
 #quantlabPage .qlScroll tbody tr:last-child td{border-bottom:0}
 @media(max-width:1050px){
     #quantlabPage .qlGrid{grid-template-columns:minmax(0,1fr)}

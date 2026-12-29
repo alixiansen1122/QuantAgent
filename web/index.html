@@ -1,5 +1,6 @@
 <!doctype html><html lang="zh-CN"><head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<script src="/frame.js"></script>
 <script defer src="/cloud.js"></script>
 <title>QuantAgent · 量化研究与模拟交易</title><link rel="icon" href="/logo.svg"><link rel="stylesheet" href="/style.css"><script defer src="/app.js"></script><link rel="stylesheet" href="/lab.css"><link rel="stylesheet" href="/studio.css"><link rel="stylesheet" href="/research.css"></head>
 <body>
@@ -7,21 +8,41 @@
 <link rel="stylesheet" href="/paper.css">
 <link rel="stylesheet" href="/terminal.css"><link rel="stylesheet" href="/margin.css"><link rel="stylesheet" href="/quantlab.css"><link rel="stylesheet" href="/workspace.css"><link rel="stylesheet" href="/radar.css">
 <link rel="stylesheet" href="/learn.css"><link rel="stylesheet" href="/assistant.css">
-<header><div class="shell top">
-<a class="brand" href="#market"><img src="/logo.svg" alt="">Quant<span>Agent</span></a>
-<nav aria-label="主导航"><button id="homeNav">工作台</button><button id="terminalNav">交易终端</button><button id="flowNav">AI 投研</button><button id="labNav">策略研究</button><button id="quantlabNav">量化实验室</button><button id="radarNav">市场雷达</button></nav>
-<div class="actions"><span id="linkState" class="small"><b class="dot"></b>正在连接</span><button id="learnNav" data-learn="" title="查询名词或查看入门步骤" aria-label="名词解释"><i data-icon="book"></i><span>名词解释</span></button>
-<button class="quiet" id="settings" aria-label="模型设置" title="模型设置"><i data-icon="gear"></i><span>模型设置</span></button>
-<button id="connect" class="quiet" aria-label="连接实盘（只读）" title="连接实盘（只读）"><i data-icon="link"></i><span>只读连接</span></button><button id="profileBtn" class="outline">登录</button><button id="wsMenu" aria-label="全部功能" title="全部功能"><i data-icon="grid"></i></button></div>
-</div>
-<div class="subTop"><div class="shell wsLinks">
-<button id="marketNav" data-tab="market"><i data-icon="line"></i>行情问答</button>
-<button id="riskNav">风险中心</button><button id="arenaNav">竞技场</button>
-<button id="paperNav">模拟账户</button><button id="marginNav">合约模拟</button><button id="accountNav" data-tab="account">我的复盘</button>
-<button id="toolsNav"><i data-icon="gear"></i>工具与评测</button><button id="showcaseNav"><i data-icon="play"></i>项目演示</button>
-</div></div></header>
+<link rel="stylesheet" href="/workbench.css">
+<header id="appBar">
+  <aside id="sideRail" aria-label="功能区">
+    <a class="brand" href="#market"><img src="/logo.svg" alt="">Quant<span>Agent</span></a>
+    <nav aria-label="主导航" id="sideNav">
+      <h2>市场</h2>
+      <button id="homeNav">工作台</button><button id="terminalNav">交易终端</button>
+      <button id="radarNav">市场雷达</button><button id="marketNav" data-tab="market">行情问答</button>
+      <h2>策略研究</h2>
+      <button id="flowNav">AI 投研</button><button id="labNav">策略研究</button>
+      <button id="quantlabNav">量化实验室</button><button id="riskNav">风险中心</button>
+      <h2>模拟交易</h2>
+      <button id="paperNav">模拟账户</button><button id="marginNav">合约模拟</button>
+      <button id="arenaNav">竞技场</button><button id="accountNav" data-tab="account">我的复盘</button>
+      <h2>资源</h2>
+      <button id="toolsNav">工具与评测</button><button id="showcaseNav">项目演示</button>
+    </nav>
+    <button id="learnNav" data-learn="" title="名词解释（/）" aria-label="名词解释"><i data-icon="book"></i><span>名词解释</span><kbd>/</kbd></button>
+  </aside>
+  <div id="railShade" hidden></div>
+  <div id="workBar">
+    <button id="wsMenu" aria-label="切换导航" aria-controls="sideRail" title="切换导航"></button>
+    <a id="mobileBrand" href="#market" aria-label="工作台"><img src="/logo.svg" alt="">QuantAgent</a>
+    <div id="assistantEntry"></div>
+    <div class="actions">
+      <span id="linkState" class="small"><b class="dot"></b>正在连接</span>
+      <button id="themeToggle" aria-label="切换配色"></button>
+      <button class="quiet" id="settings" aria-label="模型设置" title="模型设置"><i data-icon="gear"></i><span>模型设置</span></button>
+      <button id="connect" class="quiet" aria-label="连接实盘（只读）" title="连接实盘（只读）"><i data-icon="link"></i><span>只读连接</span></button>
+      <button id="profileBtn" class="outline">登录</button>
+    </div>
+  </div>
+</header>
 <main class="shell">
-<div id="demoNote" hidden><b>模拟环境</b> 访客使用虚拟资金，空闲 20 分钟或服务重启后重置。<span id="sourceLabel"></span><button type="button" id="cloudAI" hidden></button></div>
+<div id="demoNote" hidden><b>模拟环境</b> 仅使用虚拟资金，访客空闲 20 分钟或服务重启后重置。<span id="sourceLabel"></span><button type="button" id="cloudAI" hidden></button></div>
 <div id="notice" hidden></div>
 <section id="deskPage" hidden></section>
 <section id="terminalPage" hidden></section><section id="quantlabPage" hidden></section><section id="marginPage" hidden></section>
@@ -67,6 +88,6 @@
 </main>
 <dialog id="modal"><div class="bar"><h2 id="dialogTitle"></h2><button id="close" class="icon" aria-label="关闭"><i data-icon="x"></i></button></div><div class="dialogContent" id="dialogContent"></div></dialog>
 <div id="toast" hidden role="status"></div>
-<script defer src="/report.js"></script><script defer src="/paper.js"></script><script defer src="/lab.js"></script><script defer src="/studio.js"></script><script defer src="/stream.js"></script><script defer src="/research.js"></script><script defer src="/desk.js"></script>
+<script defer src="/report.js"></script><script defer src="/paper.js"></script><script defer src="/lab.js"></script><script defer src="/studio.js"></script><script defer src="/stream.js"></script><script defer src="/research.js"></script><script defer src="/board.js"></script><script defer src="/desk.js"></script>
 <script defer src="/workspace.js"></script><script defer src="/radar.js"></script><script defer src="/terminal.js"></script>
 <script defer src="/margin.js"></script><script defer src="/quantlab.js"></script><script defer src="/workflow.js"></script><script defer src="/learn.js"></script><script defer src="/assistant.js"></script></body></html>

@@ -1,18 +1,3 @@
-:root {
-    color-scheme: dark;
-    --bg: #090e14;
-    --panel: #101720;
-    --soft: #171f2a;
-    --edge: #222d3b;
-    --muted: #91a0b5;
-    --fg: #e8eef7;
-    --mint: #52e1b3;
-    --rose: #ff7185;
-    --yellow: #efbf64;
-    --purple: #ab96fb;
-    --mono: "Cascadia Mono", Consolas, monospace
-}
-
 * {
     box-sizing: border-box
 }
@@ -148,7 +133,7 @@ footer,
 }
 
 header {
-    background: #0e141d;
+    background: var(--panel);
     border-bottom: 1px solid var(--edge)
 }
 
@@ -162,7 +147,7 @@ header {
     letter-spacing: -.9px;
     font-weight: 700;
     gap: 0;
-    color: #f3f8ff
+    color: var(--fg)
 }
 
 .brand span {
@@ -235,7 +220,7 @@ th {
 }
 
 .quiet {
-    color: #bac5d4;
+    color: var(--ink);
     padding-inline: 4px
 }
 
@@ -250,7 +235,7 @@ th {
 }
 
 .outline {
-    border: 1px solid #364455;
+    border: 1px solid var(--border);
     background: var(--soft)
 }
 
@@ -328,8 +313,8 @@ select option {
 }
 
 .tag {
-    background: #26313e;
-    color: #b9c4d5;
+    background: var(--hover);
+    color: var(--ink);
     margin-left: 5px;
     line-height: 1.2
 }
@@ -359,17 +344,17 @@ select option {
 }
 
 .chip.pos {
-    background: #11382f
+    background: var(--select)
 }
 
 .chip.neg {
-    background: #39222e
+    background: var(--lossBg)
 }
 
 .metrics {
     flex: 1;
     justify-content: space-between;
-    border-left: 1px solid #2a3543;
+    border-left: 1px solid var(--rule);
     padding-left: 2.6vw;
     gap: 10px
 }
@@ -383,7 +368,7 @@ select option {
 
 .metric b {
     font-family: var(--mono);
-    color: #e7edf6;
+    color: var(--fg);
     font-size: 15px;
     font-weight: 500
 }
@@ -424,20 +409,20 @@ select option {
 .icon {
     padding: 6px 11px;
     font-size: 13px;
-    color: #98a8be;
+    color: var(--muted);
     border-radius: 6px
 }
 
 .periods button:hover,
 .icon:hover,
 .seg button:hover {
-    background: #202c39;
-    color: white
+    background: var(--hover);
+    color: var(--fg)
 }
 
 .periods .active {
     color: var(--mint);
-    background: #14342f;
+    background: var(--select);
     font-weight: 600
 }
 
@@ -452,7 +437,7 @@ select option {
 }
 
 .seg {
-    background: #0a111a;
+    background: var(--field);
     border-radius: 7px;
     padding: 3px;
     gap: 2px
@@ -463,8 +448,8 @@ select option {
 }
 
 .seg .active {
-    background: #263342;
-    color: #f1f6fb
+    background: var(--hover);
+    color: var(--fg)
 }
 
 .legend {
@@ -523,7 +508,7 @@ footer,
 }
 
 .link {
-    color: #9aafc6;
+    color: var(--muted);
     font-size: 12px;
     gap: 6px
 }
@@ -541,7 +526,7 @@ footer,
     position: fixed;
     inset: 14px;
     z-index: 10;
-    box-shadow: 0 0 0 20px #070a0d
+    box-shadow: 0 0 0 20px var(--field)
 }
 
 .full #canvasWrap {
@@ -559,7 +544,7 @@ footer,
 .tableWrap {
     overflow: auto;
     max-height: 355px;
-    scrollbar-color: #344051 transparent;
+    scrollbar-color: var(--border) transparent;
     scrollbar-width: thin
 }
 
@@ -574,12 +559,12 @@ table {
 td,
 th {
     padding: 10px 20px;
-    border-bottom: 1px solid #1c2734
+    border-bottom: 1px solid var(--soft)
 }
 
 th {
     font: 12px "Segoe UI", "Microsoft YaHei", sans-serif;
-    background: #151e29;
+    background: var(--soft);
     position: sticky;
     top: 0
 }
@@ -590,11 +575,11 @@ th:first-child {
 }
 
 td:first-child {
-    color: #a5b2c4
+    color: var(--ink)
 }
 
 tbody tr:hover {
-    background: #17212e
+    background: var(--soft)
 }
 
 #ratio {
@@ -608,15 +593,15 @@ tbody tr:hover {
     gap: 3px;
     overflow: hidden;
     margin-top: 7px;
-    background: #1c2837
+    background: var(--soft)
 }
 
 .splitbar div:first-child {
-    background: #40c99f
+    background: var(--bid)
 }
 
 .splitbar div:last-child {
-    background: #f16a80;
+    background: var(--ask);
     flex: 1
 }
 
@@ -639,7 +624,7 @@ tbody tr:hover {
     min-height: 60px;
     justify-content: start;
     padding: 0 16px 0 20px;
-    background: linear-gradient(100deg, #13282c, #111923 65%)
+    background:var(--panel)
 }
 
 .spark {
@@ -658,8 +643,8 @@ tbody tr:hover {
 }
 
 .badge {
-    background: #202e39;
-    color: #c1d1dc;
+    background: var(--hover);
+    color: var(--ink);
     margin-left: auto;
     max-width: 130px;
     overflow: hidden;
@@ -674,7 +659,7 @@ tbody tr:hover {
     overflow: auto;
     padding: 20px;
     scrollbar-width: thin;
-    scrollbar-color: #354151 transparent
+    scrollbar-color: var(--border) transparent
 }
 
 .summaryhead {
@@ -710,12 +695,12 @@ tbody tr:hover {
 }
 
 .insight:nth-child(4) i {
-    color: #ebc47d
+    color: var(--yellow)
 }
 
 .insight p,
 .response {
-    color: #b7c4d4;
+    color: var(--ink);
     font-size: 13px;
     line-height: 1.85
 }
@@ -728,7 +713,7 @@ tbody tr:hover {
 }
 
 .insight em {
-    color: #edf4fa;
+    color: var(--fg);
     font-weight: 600;
     font-style: normal
 }
@@ -736,14 +721,14 @@ tbody tr:hover {
 .response {
     white-space: pre-wrap;
     overflow-wrap: anywhere;
-    color: #d4dfeb;
+    color: var(--ink);
     font-size: 14px
 }
 
 .bubble {
     margin: 10px 0 18px auto;
     max-width: 92%;
-    background: #173e38;
+    background: var(--select);
     padding: 10px 13px;
     border-radius: 13px 13px 2px 13px;
     width: fit-content;
@@ -760,9 +745,9 @@ tbody tr:hover {
 }
 
 details {
-    border-top: 1px solid #273342;
+    border-top: 1px solid var(--hover);
     margin-top: 14px;
-    color: #96a7bb;
+    color: var(--muted);
     font-size: 12px;
     padding-top: 11px
 }
@@ -775,8 +760,8 @@ pre {
     white-space: pre-wrap;
     overflow-wrap: anywhere;
     font: 12px/1.7 var(--mono);
-    color: #c9d5e5;
-    background: #0a111a;
+    color: var(--ink);
+    background: var(--field);
     padding: 10px;
     border-radius: 8px
 }
@@ -784,7 +769,7 @@ pre {
 .compose {
     padding: 10px 17px 18px;
     background: var(--panel);
-    border-top: 1px solid #1d2935
+    border-top: 1px solid var(--soft)
 }
 
 #suggest {
@@ -795,8 +780,8 @@ pre {
 }
 
 #suggest button {
-    color: #b8c8da;
-    border: 1px solid #304051;
+    color: var(--ink);
+    border: 1px solid var(--border);
     line-height: 1.6;
     border-radius: 7px;
     padding: 5px 9px;
@@ -805,18 +790,18 @@ pre {
 
 #suggest button:hover {
     color: var(--mint);
-    border-color: #3c8878
+    border-color: var(--brand)
 }
 
 #questionForm {
-    background: #0c121b;
+    background: var(--field);
     border-radius: 11px;
-    border: 1px solid #344255;
+    border: 1px solid var(--border);
     padding: 10px 11px
 }
 
 #questionForm:focus-within {
-    border-color: #409b86
+    border-color: var(--brand)
 }
 
 textarea {
@@ -830,7 +815,7 @@ textarea {
 
 textarea::placeholder,
 input::placeholder {
-    color: #738399
+    color: var(--muted)
 }
 
 .formfoot {
@@ -859,11 +844,11 @@ footer {
 #notice,
 .err {
     font-size: 13px;
-    color: #fac46f
+    color: var(--yellow)
 }
 
 #notice {
-    background: #30291e;
+    background: var(--warningBg);
     padding: 9px 15px;
     border-radius: 8px;
     margin-bottom: 12px
@@ -874,7 +859,7 @@ dialog {
     color: var(--fg);
     width: min(490px, 94vw);
     padding: 0;
-    border: 1px solid #324356;
+    border: 1px solid var(--border);
     border-radius: 17px;
     box-shadow: 0 25px 80px #0008
 }
@@ -896,7 +881,7 @@ dialog::backdrop {
     display: block;
     font-size: 13px;
     margin-bottom: 14px;
-    color: #c9d6e6
+    color: var(--ink)
 }
 
 .dialogContent input:not([type=checkbox]),
@@ -904,10 +889,10 @@ dialog::backdrop {
     display: block;
     width: 100%;
     margin-top: 7px;
-    border: 1px solid #314052;
+    border: 1px solid var(--border);
     padding: 10px 11px;
     outline: none;
-    background: #0b131c;
+    background: var(--field);
     border-radius: 7px
 }
 
@@ -940,10 +925,10 @@ input[type=checkbox] {
     bottom: 26px;
     left: 50%;
     transform: translateX(-50%);
-    background: #223749;
+    background: var(--rule);
     color: white;
     box-shadow: 0 8px 34px #0005;
-    border: 1px solid #344c5e;
+    border: 1px solid var(--border);
     padding: 10px 20px;
     border-radius: 12px;
     z-index: 20;
@@ -959,7 +944,7 @@ input[type=checkbox] {
     padding: 19px;
     border-radius: 18px;
     color: var(--mint);
-    background: #15322e;
+    background: var(--select);
     margin-bottom: 20px
 }
 
@@ -1317,7 +1302,7 @@ input[type=checkbox] {
 }
 
 .chartfoot #exportMarket {
-    color: #bccbdc
+    color: var(--ink)
 }
 
 @media(max-width:540px) {

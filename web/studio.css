@@ -38,7 +38,7 @@
 
 .stAI {
     padding: 16px 18px;
-    background: linear-gradient(125deg, #10282a, #111923 74%)
+    background:var(--panel)
 }
 
 .stAI h2 {
@@ -63,17 +63,17 @@
 
 .stFields label {
     font-size: 12px;
-    color: #a5b7cb;
+    color: var(--ink);
     min-width: 0
 }
 
 .stFields input,
 .stFields select,
 .stAI textarea {
-    border: 1px solid #2b3b4f;
+    border: 1px solid var(--border);
     border-radius: 7px;
     padding: 8px 9px;
-    background: #0b131c;
+    background: var(--field);
     color: var(--fg);
     width: 100%;
     font-size: 13px;
@@ -152,7 +152,7 @@
     display: block;
     width: 100%;
     height: auto;
-    fill: #91a6bd;
+    fill: var(--muted);
     font: 12px var(--mono)
 }
 
@@ -173,7 +173,7 @@
 
 .stExplain {
     font-size: 12px;
-    color: #96aac1;
+    color: var(--muted);
     line-height: 1.8;
     padding: 12px 21px;
     overflow-wrap: anywhere
@@ -207,15 +207,15 @@
     grid-template-columns: 1fr auto;
     gap: 6px;
     padding: 11px;
-    background: #172431;
-    border: 1px solid #293745;
+    background: var(--soft);
+    border: 1px solid var(--rule);
     border-radius: 8px;
     font: 13px var(--mono)
 }
 
 .stTiles div.best {
-    background: #13322e;
-    border-color: #3fa987
+    background: var(--select);
+    border-color: var(--brand)
 }
 
 .stTiles small {
@@ -258,7 +258,7 @@
 
 .emptyArena {
     justify-content: flex-start;
-    color: #cfdaeb
+    color: var(--ink)
 }
 
 .emptyArena svg {
@@ -542,7 +542,7 @@
     align-items: center;
     flex-wrap: wrap;
     padding: 16px 22px;
-    background: linear-gradient(105deg, #102626, #121924)
+    background:var(--panel)
 }
 
 .routeBar b {

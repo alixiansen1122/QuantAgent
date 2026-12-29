@@ -255,11 +255,11 @@
         const host=$("firstStudy");
         if(!host)return;
         host.innerHTML=`<section class="startHere"><div class="introLeft">
-            <div class="introLabel">${ico("play")} 新手入门 <span>ETH 历史案例</span></div>
-            <h2>历史上赚过钱的策略，能通过下一次检验吗？</h2>
-            <p>先用前 70% 的行情挑选规则，再用最后 30% 检验。看看结果为什么变了。</p>
+            <div class="introLabel">历史案例 <span>ETH / USDT</span></div>
+            <h2>双均线策略复盘</h2>
+            <p>全区间盈利，留出期亏损。查看系统为什么暂停模拟。</p>
             <div class="introActions"><button class="accent" data-go="showcase">${ico("play")} 看七步演示</button>
-            <button class="outline" data-learn="先看这几个">${ico("book")} 先读基础名词</button></div></div>
+            <button class="outline" data-learn="先看这几个">${ico("book")} 基础名词</button></div></div>
             <div id="introChart" role="group" aria-label="历史策略收益对比"></div>
             <button id="introToggle" aria-controls="introChart"></button></section>`;
         $("introToggle").onclick=()=>{
@@ -272,10 +272,10 @@
             if(!host.isConnected)return;
             const a=[["全区间",record.full.net],["留出验证",record.validation.net],["成本加压",record.stress.net]];
             const max=Math.max(1,...a.map(r=>Math.abs(r[1])));
-            $("introChart").innerHTML=`<div class="introCaption">双均线策略净收益 <button data-learn="案例图表">怎么读？</button></div>`+
+            $("introChart").innerHTML=`<div class="introCaption">策略净收益 <button data-learn="案例图表">怎么读？</button></div>`+
                 a.map(([label,n])=>`<div class="introRow"><span>${label}</span><div class="introBase"><i class="${n<0?"negative":"positive"}" style="width:${Math.abs(n)*48/max}%"></i></div><b>${signed(n,2)}%</b></div>`).join("");
         }catch{
-            if(host.isConnected)$("introChart").textContent="案例数据暂时不可用，可先读基础名词。";
+            if(host.isConnected)$("introChart").textContent="案例数据暂时不可用，可基础名词。";
         }
     };
     window.showFirstStudy();

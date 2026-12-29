@@ -26,7 +26,7 @@ from market import CSV_COLS, SafeError, account, fill_row, import_csv, load_mark
 WEB = Path(__file__).resolve().parent / "web"
 MIME = {
     **{"/"+name: ("text/css" if name.endswith(".css") else "text/javascript")
-       for name in ("assistant.js","assistant.css","learn.css","learn.js","workspace.js","workspace.css","workflow.js","radar.js","radar.css","terminal.js","terminal.css",
+       for name in ("workbench.css","board.js","frame.js","assistant.js","assistant.css","learn.css","learn.js","workspace.js","workspace.css","workflow.js","radar.js","radar.css","terminal.js","terminal.css",
                     "margin.js","margin.css","quantlab.js","quantlab.css")},
     "/case.json":"application/json",
     "/desk.js": "text/javascript",

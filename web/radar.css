@@ -14,11 +14,11 @@
     padding:8px 16px;
     border-radius:8px;
     border:1px solid transparent;
-    color:#aabbd0;
+    color:var(--ink);
     font-size:14px
 }
-#rdTabs button:hover { color:var(--fg); background:#16212d }
-#rdTabs [aria-pressed=true] { background:#12332e; color:var(--mint); border-color:#1d5247 }
+#rdTabs button:hover { color:var(--fg); background:var(--soft) }
+#rdTabs [aria-pressed=true] { background:var(--select); color:var(--mint); border-color:var(--brand) }
 .rdGrid { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); column-gap:15px }
 #radarPage .rdBlock { min-width:0; overflow:hidden }
 .rdToolbar { flex-wrap:wrap; gap:12px 18px; margin:0 0 16px }
@@ -28,8 +28,8 @@
     border-radius:8px;
     font-size:13px;
     color:var(--fg);
-    border:1px solid #2f4153;
-    background:#0d141d;
+    border:1px solid var(--border);
+    background:var(--field);
     max-width:100%
 }
 .rdToolbar input[type=number] { width:100px }
@@ -44,7 +44,7 @@
 .rdStats strong { font-size:21px }
 .rdNote { margin-top:14px; padding:10px 0 0; border-top:1px solid var(--edge); line-height:1.8 }
 .rdLink { color:var(--mint) }
-.rdPill { padding:3px 9px; border-radius:5px; background:#1c2a38; font-family:var(--mono) }
+.rdPill { padding:3px 9px; border-radius:5px; background:var(--soft); font-family:var(--mono) }
 #radarPage details { margin-top:12px; color:var(--muted); font-size:13px }
 #radarPage details[open]>summary { margin-bottom:12px }
 .rdLoading,.rdError { padding:28px 0; text-align:center; color:var(--muted); font-size:13px }
@@ -57,13 +57,13 @@
 .rdGauge { background:linear-gradient(90deg,#f0677e,#efc975,#52e1b3); position:relative }
 .rdGauge i { position:absolute; top:-4px; width:4px; height:15px; background:white; transform:translateX(-50%); border-radius:3px }
 .rdBar { margin:22px 0; justify-content:space-between; gap:15px; font-size:13px }
-.rdBar>div { margin:0; flex:1; height:10px; background:#21303d }
+.rdBar>div { margin:0; flex:1; height:10px; background:var(--rule) }
 .rdBar b { min-width:25px; text-align:right }
-.rdBar span { min-width:96px; color:#c4d4e2 }
+.rdBar span { min-width:96px; color:var(--ink) }
 #rdStocks { padding:18px 20px; margin-bottom:16px }
 #rdStocks .hint { margin-top:12px }
 #rdCal .dScroll { max-height:550px }
-#rdCal th { position:sticky; top:0; background:#15202e; z-index:1 }
+#rdCal th { position:sticky; top:0; background:var(--soft); z-index:1 }
 #rdCal td:nth-child(3),#rdCal th:nth-child(3) { text-align:left; white-space:normal; min-width:170px }
 @media(max-width:850px) {
     .rdGrid { grid-template-columns:minmax(0,1fr) }
@@ -84,30 +84,30 @@
     .rdRow { font-size:12px }
     .rdBlock .wsPad { padding:12px 14px }
 }
-#radarPage #rdGuide {background:#10221f;color:#bdd5cf;border:1px solid #26453f;border-radius:12px;margin:0 0 16px}
+#radarPage #rdGuide {background:var(--select);color:var(--ink);border:1px solid var(--rule);border-radius:12px;margin:0 0 16px}
 #rdGuide summary {list-style:none;display:flex;align-items:center;gap:12px;flex-wrap:wrap;padding:12px 16px;font-size:14px}
 #rdGuide summary::-webkit-details-marker {display:none}
 #rdGuide summary b,#rdGuide summary::after {color:var(--mint)}
 #rdGuide summary::after {content:"展开 ＋";margin-left:auto;font-size:13px}
 #rdGuide[open] summary::after {content:"收起 −"}
 #rdGuide>div {display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:18px;padding:0 16px 15px}
-#rdGuide p {line-height:1.75;font-size:14px;color:#c3d2df}
-#rdGuide strong {display:block;color:#eff7ff;margin-bottom:4px}
+#rdGuide p {line-height:1.75;font-size:14px;color:var(--ink)}
+#rdGuide strong {display:block;color:var(--fg);margin-bottom:4px}
 #radarPage small,.rdStat>span,.rdNote,.rdLink,.rdPill,.rdRow {font-size:13px}
-.rdNote,.rdRow,.rdStat>span,#radarPage small {color:#a9bbce}
+.rdNote,.rdRow,.rdStat>span,#radarPage small {color:var(--ink)}
 .rdStat strong {font-size:28px}
 #radarPage .rdBlock h2 {font-size:17px}
 #radarPage .rdBlock .wsChart {font-size:14px}
 #radarPage .dScroll table,.rdToolbar label,.rdToolbar select {font-size:14px}
-.rdCompare {font-size:15px;line-height:1.7;color:#cbdbe7;margin-bottom:18px}
+.rdCompare {font-size:15px;line-height:1.7;color:var(--ink);margin-bottom:18px}
 .rdCompare b {color:var(--mint)}
 @media(max-width:700px) {
     #rdGuide>div {grid-template-columns:1fr;gap:10px}
     #rdGuide summary {padding:10px 13px;gap:4px}
     #rdGuide summary span {order:3;width:100%;line-height:1.65;font-size:13px}
     #rdTabs {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px}
-    #rdTabs button {font-size:14px;min-height:38px;background:#121c26}
-    #rdTabs [aria-pressed=true] {background:#12332e}
+    #rdTabs button {font-size:14px;min-height:38px;background:var(--soft)}
+    #rdTabs [aria-pressed=true] {background:var(--select)}
     .rdStat strong {font-size:23px}
     #radarPage .rdBlock .wsChart {font-size:19px}
     .rdToolbar label,.rdToolbar select {font-size:13px}

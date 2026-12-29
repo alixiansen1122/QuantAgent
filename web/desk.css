@@ -7,9 +7,9 @@
 .deskTop{justify-content:space-between;margin:2px 0 18px;flex-wrap:wrap}
 .deskTop h1{font-size:22px;letter-spacing:.5px;margin:0}
 #deskTabs button{font-size:14px}
-.deskStats{padding:18px 0;gap:0;margin-bottom:16px;min-height:124px;background:linear-gradient(115deg,#10282a,#101822 38%)}
+.deskStats{padding:18px 0;gap:0;margin-bottom:16px;min-height:124px;background:var(--panel)}
 .deskStats button{display:block;flex:1;text-align:left;padding:0 clamp(16px,2vw,36px);border-radius:0}
-.deskStats button+button{border-left:1px solid #2d3946}
+.deskStats button+button{border-left:1px solid var(--rule)}
 .deskStats button:hover strong,.dBox h2 svg,.deskJump svg,.deskJump:hover,.dProgress{color:var(--mint)}
 .deskStats strong,#dPrice strong{display:block;margin:5px 0;font:600 clamp(22px,2vw,32px)/1.25 var(--mono);letter-spacing:-.7px}
 .deskStats em{font:14px "Microsoft YaHei UI",sans-serif;color:var(--muted)}
@@ -18,7 +18,7 @@
 .dStack{grid-template-columns:minmax(0,1fr)}
 .dLinks,.dEqual{grid-template-columns:repeat(2,minmax(0,1fr))}
 .dLinks{gap:10px}
-.deskJump{border:1px solid var(--edge);background:#141e2a;padding:12px;font-size:13px}
+.deskJump{border:1px solid var(--edge);background:var(--soft);padding:12px;font-size:13px}
 .deskJump span{color:var(--muted);margin-left:auto}
 .dBox h2{font-size:16px;margin:0;gap:8px}
 .dPad{padding:18px 20px}
@@ -30,7 +30,7 @@
 #dPlot{padding:6px 14px;min-height:180px;display:flex;align-items:center;justify-content:center;flex:1}
 #dPlot svg{width:100%;height:auto;max-height:none;cursor:crosshair;fill:var(--muted);font:13px var(--mono)}
 .dLegend{padding:10px 20px 16px}
-#dQuestion{width:100%;border:1px solid #344453;min-height:102px;background:#0a111a;padding:12px;line-height:1.7;font-size:14px;resize:vertical;border-radius:9px}
+#dQuestion{width:100%;border:1px solid var(--border);min-height:102px;background:var(--field);padding:12px;line-height:1.7;font-size:14px;resize:vertical;border-radius:9px}
 .dExamples{margin:8px 0 16px}
 #dModel{color:var(--muted);max-width:56%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 #dStart{width:100%;min-height:42px;justify-content:center}
@@ -45,7 +45,7 @@
 .dEmpty button{display:block;margin:14px auto 0}
 .dFields{flex-wrap:wrap;align-items:end}
 .dFields label{display:grid;gap:6px;color:var(--muted);font-size:12px}
-.dFields input,.dFields select{background:#0b131c;color:var(--fg);font-size:14px;border:1px solid #344453;border-radius:7px;padding:8px 10px;height:38px;min-width:100px}
+.dFields input,.dFields select{background:var(--field);color:var(--fg);font-size:14px;border:1px solid var(--border);border-radius:7px;padding:8px 10px;height:38px;min-width:100px}
 #dForm>p.hint{margin:12px 0}
 .dFields button{margin:0 0 8px 10px}
 .dFields input{max-width:124px}
